@@ -6,6 +6,12 @@ supported mode; galaxy wallpaper, transparent menu bar, glass Dock) as a
 full-screen Chromium kiosk session. It runs entirely from CD/RAM: nothing
 is installed on the disk and nothing is changed.
 
+In VMware Workstation, click inside the virtual screen or press Ctrl+G so
+that VMware sends the mouse and keyboard to the guest (until then the
+status bar shows "To direct input to this VM, click inside or press
+Ctrl+G" and your input goes to the host). Full screen: Ctrl+Alt+Enter;
+release input back to the host: Ctrl+Alt. VMware Tools are not needed.
+
 BIOS boot only. x86_64. No network inside the guest. Settings are kept only
 until you power off the VM.
 

@@ -36,6 +36,16 @@ qemu-system-x86_64 -m 2048 -cdrom snow-leopard-10.6-amd64.iso
 
 Или записать на CD/DVD/флешку (`dd if=...iso of=/dev/sdX bs=4M`).
 
+Запуск в VMware Workstation (гость «Other Linux 3.x» или «Other Linux 6.x», BIOS):
+
+1. После включения щёлкните мышью внутрь экрана виртуальной машины или
+   нажмите `Ctrl+G` — так VMware передаёт мышь и клавиатуру гостю. Пока в
+   строке состояния написано «To direct input to this VM, click inside or
+   press Ctrl+G», ввод уходит в хост, и в госте ничего не нажимается.
+2. Полный экран — `Ctrl+Alt+Enter`, вернуть ввод хосту — `Ctrl+Alt`.
+3. VMware Tools не нужны: мышь и клавиатура в госте — обычные PS/2-устройства,
+   кнопку «Install Tools» нажимать не надо.
+
 Что делает система при загрузке: ядро Alpine Linux → initramfs находит
 ISO, грузит модули (loop, iso9660, squashfs, ata/virtio) → squashfs как
 корень → udev, dbus → Xorg (режим по возможностям VBE: 1920x1080,
