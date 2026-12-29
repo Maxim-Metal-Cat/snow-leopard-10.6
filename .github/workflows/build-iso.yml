@@ -80,8 +80,14 @@ jobs:
             if grep -q "SNOW: starting firefox" "$SERIAL" 2>/dev/null; then break; fi
             kill -0 "$QPID" 2>/dev/null || break
           done
-          # Firefox под TCG стартует медленнее Chromium — даём странице время отрисоваться
-          sleep 75
+          # Ждём, пока snow-init сообщит, что AutoConfig отработал и страница
+          # загрузилась (под TCG Firefox стартует медленно); не дольше 4 минут.
+          for i in $(seq 1 120); do
+            if grep -qa "SNOW: page ready\|SNOW: page not ready\|SNOW: firefox binary: NOT FOUND" "$SERIAL" 2>/dev/null; then break; fi
+            kill -0 "$QPID" 2>/dev/null || break
+            sleep 2
+          done
+          sleep 8
           echo "::group::проверка мыши и клавиатуры через QMP"
           python3 iso/qmp-smoke.py "$QMP" "$SHOTS" > /tmp/snow-smoke.log 2>&1 || echo "::warning::проверка ввода и выключения в QEMU не прошла"
           cat /tmp/snow-smoke.log
@@ -101,7 +107,7 @@ jobs:
           else
             echo "::warning::Курительный запуск не дошёл до запуска Firefox — смотри serial.log выше"
           fi
-          grep -a "SNOW: focus:" "$SERIAL" | head -2 || true
+          grep -a "SNOW: focus:\|SNOW: firefox binary:\|SNOW: ff:" "$SERIAL" | head -8 || true
 
       - name: Выложить скриншоты из QEMU
         if: always()

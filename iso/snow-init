@@ -121,13 +121,50 @@ chmod -R u+w "$FF_PROFILE" 2>/dev/null
   head -8 /tmp/openbox.err 2>/dev/null | while read -r l; do say "openbox-err: $l"; done
 ) &
 
+# В Alpine пакет firefox-esr ставит /usr/bin/firefox-esr (команды firefox нет).
+FF_BIN=""
+for b in firefox-esr firefox; do
+  if command -v "$b" >/dev/null 2>&1; then FF_BIN="$b"; break; fi
+done
+say "firefox binary: ${FF_BIN:-NOT FOUND} ($(command -v "$FF_BIN" 2>/dev/null))"
+
+# Как только AutoConfig дошёл до browser-delayed-startup-finished («keys removed»,
+# окно уже создано) — сообщаем в serial, чтобы CI не спал фиксированные 75 с.
+(
+  i=0
+  while [ $i -lt 240 ]; do
+    if grep -q "keys removed" /tmp/snow-autoconfig.log 2>/dev/null; then
+      say "page ready after ${i}s: $(grep 'keys removed' /tmp/snow-autoconfig.log | tail -1 | tr -d '\r')"
+      exit 0
+    fi
+    if [ -s /tmp/snow-autoconfig.log ] && grep -q "autoconfig error" /tmp/snow-autoconfig.log 2>/dev/null; then
+      say "page not ready: $(tail -1 /tmp/snow-autoconfig.log | tr -d '\r')"
+      exit 0
+    fi
+    sleep 1
+    i=$((i + 1))
+  done
+  say "page not ready after 240s"
+) &
+
+FF_TRIED=0
 while true; do
-  say "starting firefox"
-  MOZ_CRASHREPORTER_DISABLE=1 MOZ_DISABLE_CONTENT_SANDBOX=1 \
-  firefox --profile "$FF_PROFILE" --no-remote \
-    --width "${SIZE%x*}" --height "${SIZE#*x}" --fullscreen \
-    file:///opt/snowleopard/index.html \
-    2>>/var/log/snow-firefox.log
-  say "firefox exited, restarting"
+  say "starting ${FF_BIN:-firefox}"
+  rc=0
+  if [ -n "$FF_BIN" ]; then
+    MOZ_CRASHREPORTER_DISABLE=1 MOZ_DISABLE_CONTENT_SANDBOX=1 \
+    "$FF_BIN" --profile "$FF_PROFILE" --no-remote \
+      --width "${SIZE%x*}" --height "${SIZE#*x}" --fullscreen \
+      file:///opt/snowleopard/index.html \
+      >>/var/log/snow-firefox.log 2>&1 || rc=$?
+  else
+    rc=127
+  fi
+  say "firefox exited rc=$rc, restarting"
+  # Причина первого падения — в serial, чтобы её было видно в логе CI.
+  if [ "$FF_TRIED" -eq 0 ] && [ -s /var/log/snow-firefox.log ]; then
+    tail -6 /var/log/snow-firefox.log | while read -r l; do say "ff: $l"; done
+  fi
+  FF_TRIED=1
   sleep 2
 done
