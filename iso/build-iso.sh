@@ -44,7 +44,7 @@ log() { echo "▸ $*"; }
 die() { echo "✗ $*" >&2; exit 1; }
 
 [ "$(id -u)" -eq 0 ] || die "запускать от root: sudo bash iso/build-iso.sh"
-for t in curl tar chroot apk mksquashfs xorriso cpio modprobe zstd gzip; do
+for t in curl tar chroot mksquashfs xorriso cpio modprobe zstd gzip; do
   command -v "$t" >/dev/null 2>&1 || die "нет утилиты: $t"
 done
 
