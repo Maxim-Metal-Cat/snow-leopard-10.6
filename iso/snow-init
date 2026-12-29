@@ -84,6 +84,9 @@ fi
   if command -v xwininfo >/dev/null 2>&1; then
     xwininfo -root -tree 2>&1 | grep -iE 'chromium|1440x900|openbox' | head -12 | while read -r l; do say "xwininfo: $l"; done
   fi
+  if command -v xdotool >/dev/null 2>&1; then
+    say "focus: $(xdotool getwindowfocus getwindowname 2>&1 | head -1)"
+  fi
   if pidof openbox >/dev/null 2>&1; then say "openbox alive"; else say "openbox NOT running"; fi
   head -8 /tmp/openbox.err 2>/dev/null | while read -r l; do say "openbox-err: $l"; done
 ) &

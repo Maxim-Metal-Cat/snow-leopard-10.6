@@ -30,7 +30,7 @@ ALPINE_REPO="$ALPINE_MIRROR/$ALPINE_BRANCH"
 PKGS="alpine-base linux-lts busybox-static xorg-server xf86-video-vesa xf86-video-fbdev
       xf86-input-libinput xf86-input-evdev eudev dbus openbox chromium fontconfig
       font-dejavu ttf-liberation font-misc-misc font-alias xkeyboard-config xkbcomp
-      xinput xrandr xdpyinfo xprop xwininfo"
+      xinput xrandr xdpyinfo xprop xwininfo xdotool xev"
 
 # Модули ядра, нужные в initramfs, чтобы найти CD и смонтировать squashfs
 # (порядок загрузки считается через modprobe --show-depends).

@@ -189,6 +189,27 @@ def main():
     if apple is None:
         apple = img
 
+    # 3b. Escape должна закрыть меню Apple (обработчик в самой странице).
+    # Если не закрыла — клавиши не доходят до страницы Chromium.
+    key(q, "esc", True)
+    time.sleep(0.08)
+    key(q, "esc", False)
+    time.sleep(0.8)
+    _, _, esc = shot(q, outdir, "3b-after-escape")
+    d_esc = diff_px(apple, esc)
+    print("Escape после меню Apple: изменилось пикселей %d" % d_esc)
+    ok_esc = d_esc >= 5000
+    ref = esc if ok_esc else apple
+    if ok_esc:
+        # меню закрылось — открыть его снова тем же кликом (курсор ещё на кнопке)
+        button(q, True)
+        time.sleep(0.1)
+        button(q, False)
+        time.sleep(1.0)
+        _, _, again = shot(q, outdir, "3c-apple-menu-again")
+        print("меню Apple повторно: изменилось пикселей %d" % diff_px(ref, again))
+        ref = again
+
     # 4. Ctrl+Space — Spotlight (в самой странице)
     key(q, "ctrl", True)
     time.sleep(0.05)
@@ -198,7 +219,7 @@ def main():
     key(q, "ctrl", False)
     time.sleep(1.0)
     _, _, spot = shot(q, outdir, "4-spotlight")
-    d_spot = diff_px(apple, spot)
+    d_spot = diff_px(ref, spot)
     print("Ctrl+Space через input-send-event: изменилось пикселей %d" % d_spot)
 
     # 4b. Если не сработало — тот же Ctrl+Space через QMP send-key
@@ -213,7 +234,7 @@ def main():
             print("send-key не сработал: %s" % e)
         time.sleep(1.0)
         _, _, spot2 = shot(q, outdir, "4-spotlight-send-key")
-        d_spot2 = diff_px(apple, spot2)
+        d_spot2 = diff_px(ref, spot2)
         print("Ctrl+Space через send-key: изменилось пикселей %d" % d_spot2)
         prev = spot2
         if d_spot2 >= 20000:
@@ -275,7 +296,9 @@ def main():
         ok = False
     if not ok_space:
         print("ОШИБКА: Spotlight не открылся — клавиатура не работает")
-        if d_vt >= 5000:
+        if not ok_esc:
+            print("  (Escape не закрыла меню Apple: клавиши не доходят до страницы Chromium)")
+        elif d_vt >= 5000:
             print("  (Ctrl+Alt+F1 сработал: клавиши доходят до ядра и X, но не до страницы)")
         elif d_alt_tab >= 100:
             print("  (Alt+Tab сработал: клавиши до X доходят, но не до окна Chromium)")
