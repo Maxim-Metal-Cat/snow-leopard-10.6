@@ -67,16 +67,22 @@ jobs:
             exit 0
           fi
           SERIAL=/tmp/snow-serial.log
+          MON=/tmp/snow-monitor.sock
           : > "$SERIAL"
+          rm -f "$MON" /tmp/snow-screen.ppm /tmp/snow-screen.png
           qemu-system-x86_64 -m 2048 -smp 2 -machine pc,accel=kvm:tcg -cdrom dist/snow-leopard-10.6-amd64.iso \
-            -boot d -display none -serial "file:$SERIAL" -monitor none -no-reboot >/tmp/snow-qemu.log 2>&1 &
+            -boot d -display none -serial "file:$SERIAL" -monitor "unix:$MON,server,nowait" -no-reboot \
+            >/tmp/snow-qemu.log 2>&1 &
           QPID=$!
           for i in $(seq 1 60); do
             sleep 5
             if grep -q "SNOW: starting chromium" "$SERIAL" 2>/dev/null; then break; fi
             kill -0 "$QPID" 2>/dev/null || break
           done
-          sleep 20
+          sleep 30
+          echo "::group::снимок экрана из QEMU"
+          python3 iso/smoke-shot.py "$MON" /tmp/snow-screen.ppm /tmp/snow-screen.png || true
+          echo "::endgroup::"
           kill "$QPID" 2>/dev/null || true
           wait "$QPID" 2>/dev/null || true
           echo "::group::serial.log"
@@ -87,6 +93,15 @@ jobs:
           else
             echo "::warning::Курительный запуск не дошёл до запуска Chromium — смотри serial.log выше"
           fi
+
+      - name: Выложить скриншот из QEMU
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snow-leopard-screenshot
+          path: /tmp/snow-screen.png
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Выложить ISO артефактом
         uses: actions/upload-artifact@v4
