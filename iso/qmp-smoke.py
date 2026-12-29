@@ -137,6 +137,21 @@ def band_diff(a, b, w, x_lo, x_hi):
     return n
 
 
+def nonblack_fraction(rgb, w, h):
+    """Доля «не чёрных» сэмплов в центральной области кадра. Пока Firefox под
+    TCG не дорисовал страницу, там сплошь чёрное (0.00); готовая страница
+    с обоями даёт ~0.70."""
+    tot = nz = 0
+    for y in range(h * 15 // 100, h * 85 // 100, 6):
+        row = y * w * 3
+        for x in range(w * 5 // 100, w * 95 // 100, 6):
+            i = row + x * 3
+            tot += 1
+            if rgb[i] + rgb[i + 1] + rgb[i + 2] > 60:
+                nz += 1
+    return nz / tot if tot else 0.0
+
+
 def rel(q, dx, dy):
     ev = []
     if dx:
@@ -240,8 +255,22 @@ def main():
     os.makedirs(outdir, exist_ok=True)
     q = QMP(qmp_path)
 
-    w, h, base = shot(q, outdir, "1-base")
+    # 0. Под TCG без KVM страница Firefox рисуется не сразу: несколько секунд
+    # после «keys removed» видны только панель браузера и строка меню, а фон
+    # страницы чёрный. Ждём отрисовки центральной области (до 120 с), слегка
+    # шевеля мышь, чтобы разбудить перерисовку.
+    t0 = time.time()
+    while True:
+        w, h, base = shot(q, outdir, "1-base")
+        frac = nonblack_fraction(base, w, h)
+        if frac >= 0.05 or time.time() - t0 >= 120:
+            break
+        rel(q, 2, 0)
+        rel(q, -2, 0)
+        time.sleep(2)
     print("экран %dx%d" % (w, h))
+    print("страница отрисована через %d с (непустых сэмплов в центре %.2f)"
+          % (time.time() - t0, frac))
     # Порог «заметное изменение экрана» — 1.5% пикселей, чтобы не зависеть
     # от разрешения (меню Apple занимает ~3.5% экрана 1440x900).
     TH = w * h * 15 // 1000
