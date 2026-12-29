@@ -64,6 +64,7 @@ say "input: $(ls /dev/input 2>/dev/null | tr '\n' ' ')"
 grep -E '^(N|H):' /proc/bus/input/devices 2>/dev/null | head -12 | while read -r l; do say "$l"; done
 sleep 3
 grep -iE 'libinput|evdev|input device|Added device|udev as|keyboard|mouse|\(EE\)|\(WW\)' /var/log/snow-xorg.log 2>/dev/null | head -60 | while read -r l; do say "xorg: $l"; done
+grep -iE 'xkb|keymap|keycodes|Rules|Model:|Layout' /var/log/snow-xorg.log 2>/dev/null | head -20 | while read -r l; do say "xkb: $l"; done
 if command -v xinput >/dev/null 2>&1; then
   xinput --list --short 2>&1 | head -20 | while read -r l; do say "xinput: $l"; done
 fi
@@ -81,7 +82,7 @@ fi
     xprop -root _NET_SUPPORTING_WM_CHECK _NET_ACTIVE_WINDOW 2>&1 | head -6 | while read -r l; do say "xprop: $l"; done
   fi
   if command -v xwininfo >/dev/null 2>&1; then
-    xwininfo -root -tree 2>&1 | head -20 | while read -r l; do say "xwininfo: $l"; done
+    xwininfo -root -tree 2>&1 | grep -iE 'chromium|1440x900|openbox' | head -12 | while read -r l; do say "xwininfo: $l"; done
   fi
   if pidof openbox >/dev/null 2>&1; then say "openbox alive"; else say "openbox NOT running"; fi
   head -8 /tmp/openbox.err 2>/dev/null | while read -r l; do say "openbox-err: $l"; done

@@ -204,7 +204,13 @@ def main():
     # 4b. Если не сработало — тот же Ctrl+Space через QMP send-key
     prev = spot
     if d_spot < 20000:
-        q.cmd("send-key", keys=["ctrl", "spc"], **{"hold-time": 100})
+        # В QEMU 8.x send-key принимает KeyValue: {"type": "qcode", "data": ...}
+        try:
+            q.cmd("send-key", keys=[{"type": "qcode", "data": "ctrl"},
+                                    {"type": "qcode", "data": "spc"}],
+                  **{"hold-time": 100})
+        except RuntimeError as e:
+            print("send-key не сработал: %s" % e)
         time.sleep(1.0)
         _, _, spot2 = shot(q, outdir, "4-spotlight-send-key")
         d_spot2 = diff_px(apple, spot2)
