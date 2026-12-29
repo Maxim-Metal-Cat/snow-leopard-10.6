@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mac OS X 10.6 Snow Leopard — Desktop</title>
+<style>
+:root{
+  --menubar-h: 22px;
+  --font: "Lucida Grande", "Lucida Sans Unicode", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --accent-1: #4a91ea;
+  --accent-2: #2568d0;
+}
+*{ box-sizing: border-box; }
+html, body{ height:100%; margin:0; overflow:hidden; }
+body{
+  font-family: var(--font);
+  font-size: 13px;
+  color:#111;
+  background:#04060d;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-font-smoothing: antialiased;
+  cursor: default;
+}
+button{ font-family: inherit; }
+
+/* ---------- Wallpaper ---------- */
+#wallpaper{
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+/* ---------- Menu bar ---------- */
+#menubar{
+  position: fixed; top:0; left:0; right:0;
+  height: var(--menubar-h);
+  z-index: 1000;
+  display:flex; align-items:stretch;
+  padding: 0 8px 0 4px;
+  color:#111;
+  font-size: 13px;
+  line-height: var(--menubar-h);
+  background: linear-gradient(to bottom,
+    rgba(250,250,250,.78) 0%,
+    rgba(232,232,232,.62) 45%,
+    rgba(214,214,214,.55) 50%,
+    rgba(240,240,240,.68) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
+  box-shadow: 0 1px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.65);
+}
+.menu-title{
+  display:flex; align-items:center;
+  padding: 0 10px;
+  white-space: nowrap;
+  cursor: default;
+  border: none; background: transparent;
+  font-size: 13px; color: inherit; line-height: var(--menubar-h);
+  height: 100%;
+}
+.menu-title.bold{ font-weight: bold; }
+.menu-title.open,
+.menu-title:hover{
+  background: linear-gradient(to bottom, var(--accent-1), var(--accent-2));
+  color:#fff;
+  text-shadow: 0 1px 1px rgba(0,0,0,.3);
+}
+#apple-btn{ padding: 0 9px; }
+#apple-btn svg{ width: 14px; height: 17px; display:block; fill:#151515; }
+#apple-btn.open svg, #apple-btn:hover svg{ fill:#fff; }
+.menubar-spacer{ flex:1 1 auto; }
+.status-icons{
+  display:flex; align-items:center; gap: 11px;
+  padding: 0 9px 0 0;
+}
+.status-icons svg{ width: 16px; height: 16px; display:block; fill:#1a1a1a; opacity:.9; }
+#clock{
+  padding: 0 10px 0 0;
+  white-space: nowrap;
+  font-size: 13px;
+  letter-spacing: .1px;
+  cursor: default;
+}
+#spotlight-btn{
+  display:flex; align-items:center; gap: 5px;
+  padding: 0 7px;
+  height: 100%;
+  border:none; background:transparent; color:#2b2b2b; font-size:13px;
+  cursor: default;
+}
+#spotlight-btn svg{ width: 14px; height: 14px; fill:#1a1a1a; }
+#spotlight-btn:hover{ background: rgba(0,0,0,.08); }
+
+/* ---------- Dropdown menus ---------- */
+.menu-popup{
+  position: fixed;
+  z-index: 1100;
+  min-width: 190px;
+  padding: 4px 0;
+  border-radius: 6px;
+  background: rgba(247,247,247,.93);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+  border: 1px solid rgba(0,0,0,.32);
+  box-shadow: 0 12px 30px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.9);
+  font-size: 13px;
+  color:#111;
+}
+.menu-item{
+  display:flex; justify-content:space-between; align-items:center;
+  gap: 30px;
+  padding: 1px 18px 1px 20px;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: default;
+}
+.menu-item .sc{ color: rgba(0,0,0,.4); font-size: 13px; }
+.menu-item:not(.disabled):hover{
+  background: linear-gradient(to bottom, var(--accent-1), var(--accent-2));
+  color:#fff;
+}
+.menu-item:not(.disabled):hover .sc{ color: rgba(255,255,255,.85); }
+.menu-item.disabled{ color: rgba(0,0,0,.32); }
+.menu-item.disabled .sc{ color: rgba(0,0,0,.22); }
+.menu-sep{
+  height: 1px; margin: 4px 12px;
+  background: rgba(0,0,0,.14);
+  box-shadow: 0 1px 0 rgba(255,255,255,.65);
+}
+.menu-item .check{ width: 12px; display:inline-block; margin-left:-14px; }
+
+/* ---------- Dock (3D reflective shelf) ---------- */
+#dock-wrap{
+  position: fixed; left:0; right:0; bottom:0;
+  z-index: 900;
+  display:flex; justify-content:center;
+  pointer-events:none;
+  padding-bottom: 6px;
+}
+#dock{
+  pointer-events: auto;
+  position: relative;
+  display:flex; align-items:flex-end; justify-content:center;
+  padding: 7px 14px 24px;
+  max-width: calc(100vw - 12px);
+  border-radius: 18px;
+  background: linear-gradient(to bottom,
+    rgba(255,255,255,.46) 0%,
+    rgba(235,238,244,.26) 48%,
+    rgba(210,214,222,.20) 62%,
+    rgba(255,255,255,.38) 100%);
+  border: 1px solid rgba(255,255,255,.55);
+  border-bottom-color: rgba(255,255,255,.28);
+  box-shadow: 0 8px 22px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.22);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+}
+#dock::after{ /* glass shelf lip */
+  content:"";
+  position:absolute; left: 6px; right: 6px; bottom: 2px; height: 9px;
+  border-radius: 50%;
+  background: linear-gradient(to bottom, rgba(255,255,255,.06), rgba(255,255,255,.30) 70%, rgba(255,255,255,.5));
+  filter: blur(.4px);
+  pointer-events:none;
+}
+.dock-row{
+  display:flex; align-items:flex-end; gap: 8px;
+  height: 64px;
+  -webkit-box-reflect: below 5px linear-gradient(to bottom, rgba(0,0,0,0) 58%, rgba(255,255,255,.38) 100%);
+  overflow: visible;
+}
+.dock-item{
+  position: relative;
+  flex: 0 0 auto;
+  width: 58px; height: 58px;
+  padding: 0; border: none; background: transparent;
+  cursor: default;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+.dock-item svg{ width:100%; height:100%; display:block; pointer-events:none; }
+.dock-item .tip{
+  position:absolute; bottom: calc(100% + 10px); left:50%;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: rgba(245,245,245,.92);
+  border: 1px solid rgba(0,0,0,.3);
+  box-shadow: 0 3px 8px rgba(0,0,0,.3);
+  font-size: 12px; line-height: 16px; color:#111; white-space: nowrap;
+  opacity: 0; pointer-events: none;
+  transition: opacity .08s;
+}
+.dock-item:hover .tip{ opacity: 1; transition-delay: .25s; }
+.dock-item.running::after{
+  content:"";
+  position:absolute; left:50%; bottom:-9px;
+  width: 5px; height: 5px; margin-left:-2.5px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.95);
+  box-shadow: 0 0 5px 1px rgba(255,255,255,.85);
+}
+.dock-sep{
+  flex: 0 0 auto;
+  width: 1px; height: 50px;
+  align-self: flex-end;
+  margin: 0 4px 4px;
+  background: linear-gradient(to bottom, transparent, rgba(255,255,255,.55) 30%, rgba(255,255,255,.55) 70%, transparent);
+  box-shadow: 1px 0 0 rgba(0,0,0,.18);
+}
+.dock-item.bounce{ animation: bounce .6s ease 2; }
+@keyframes bounce{
+  0%,100%{ transform: translateY(0) scale(var(--s,1)); }
+  50%{ transform: translateY(-18px) scale(var(--s,1)); }
+}
+
+/* ---------- Windows ---------- */
+#windows{ position: fixed; inset: 0; z-index: 500; pointer-events: none; }
+.win{
+  position: absolute;
+  pointer-events: auto;
+  display:flex; flex-direction:column;
+  border-radius: 9px 9px 7px 7px;
+  background:#ececec;
+  box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 3px 10px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.6);
+  overflow: hidden;
+  min-width: 280px;
+  transform-origin: 50% 50%;
+}
+.win.inactive{ box-shadow: 0 14px 34px rgba(0,0,0,.4), 0 0 0 1px rgba(0,0,0,.5); }
+.win-titlebar{
+  position: relative; flex: 0 0 22px; height: 22px;
+  display:flex; align-items:center; justify-content:center;
+  background: linear-gradient(to bottom, #efefef 0%, #d6d6d6 46%, #c4c4c4 52%, #dadada 100%);
+  border-bottom: 1px solid #8c8c8c;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85);
+  font-size: 13px; font-weight: bold; color:#333;
+  text-shadow: 0 1px 0 rgba(255,255,255,.75);
+  cursor: default;
+}
+.win.inactive .win-titlebar{
+  background: linear-gradient(to bottom, #f4f4f4, #e4e4e4 46%, #dcdcdc 52%, #ececec);
+}
+.win.inactive .win-titlebar{ color:#888; }
+.win-titlebar .wt{
+  max-width: 62%;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  pointer-events:none;
+}
+.traffic{ position:absolute; left: 8px; top: 4px; display:flex; gap: 8px; }
+.tl{
+  position:relative;
+  width: 14px; height: 14px; padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(0,0,0,.38);
+  box-shadow: inset 0 1px 2px rgba(255,255,255,.6), inset 0 -2px 3px rgba(0,0,0,.14);
+  cursor: default;
+  display:flex; align-items:center; justify-content:center;
+  font-size: 11px; font-weight: bold; line-height: 1; color: rgba(0,0,0,.6);
+  font-family: Helvetica, Arial, sans-serif;
+}
+.tl span{ opacity:0; margin-top: -1px; pointer-events:none; }
+.traffic:hover .tl span{ opacity:.85; }
+.tl.close{ background: radial-gradient(circle at 35% 28%, #ffa79e, #e2453c 55%, #a51f18 100%); }
+.tl.min{ background: radial-gradient(circle at 35% 28%, #ffeb9c, #f2b62d 55%, #b6820d 100%); }
+.tl.zoom{ background: radial-gradient(circle at 35% 28%, #c2f397, #4cc03b 55%, #27821a 100%); }
+.win-body{ flex: 1 1 auto; overflow: auto; background:#fff; position: relative; }
+.win.minimizing{ transition: transform .28s ease-in, opacity .28s ease-in; transform: scale(.08) translateY(60vh); opacity: 0; }
+.win.opening{ animation: winopen .18s ease-out; }
+@keyframes winopen{ from{ transform: scale(.92); opacity: .4; } to{ transform: scale(1); opacity: 1; } }
+
+/* ---------- Spotlight ---------- */
+#spotlight{
+  position: fixed; top: var(--menubar-h); left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200;
+  width: min(700px, calc(100vw - 16px));
+  display: none;
+  background: rgba(242,242,242,.95);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  border: 1px solid rgba(0,0,0,.35);
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 18px 44px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.8);
+  padding: 8px;
+}
+#spotlight.open{ display: block; }
+#spotlight-input{
+  width: 100%; height: 34px;
+  padding: 2px 10px;
+  font-family: inherit; font-size: 19px;
+  border-radius: 7px;
+  border: 1px solid #9d9d9d;
+  background: #fff;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.2);
+  outline: none;
+  user-select: text; -webkit-user-select: text;
+}
+#spotlight-input:focus{ border-color: #4a91ea; box-shadow: 0 0 0 3px rgba(74,145,234,.35), inset 0 1px 3px rgba(0,0,0,.15); }
+#spotlight-results{ margin-top: 6px; max-height: 300px; overflow: auto; }
+.sp-row{
+  display:flex; align-items:center; gap: 10px;
+  padding: 4px 10px; border-radius: 6px;
+  line-height: 20px;
+}
+.sp-row .sp-icon{ width: 22px; height: 22px; flex: 0 0 22px; }
+.sp-row .sp-name{ font-size: 13px; color:#111; }
+.sp-row .sp-kind{ margin-left:auto; font-size: 12px; color: rgba(0,0,0,.45); }
+.sp-row.sel, .sp-row:hover{ background: linear-gradient(to bottom, var(--accent-1), var(--accent-2)); }
+.sp-row.sel .sp-name, .sp-row.sel .sp-kind, .sp-row:hover .sp-name, .sp-row:hover .sp-kind{ color:#fff; }
+#spotlight-backdrop{ position: fixed; inset: 0; z-index: 1150; display: none; }
+#spotlight-backdrop.open{ display: block; }
+
+/* ---------- App window contents ---------- */
+.finder{ display:flex; height:100%; background:#f4f4f4; font-size:12px; }
+.finder-side{ width: 152px; flex: 0 0 152px; background: linear-gradient(to bottom, #e3e5ea, #d8dbe1); border-right: 1px solid #a6aab3; padding: 8px 0; overflow:auto; }
+.finder-side h4{ font-size: 11px; color:#6c7079; margin: 10px 12px 3px; font-weight: bold; }
+.finder-side .sitem{ padding: 2px 12px 2px 24px; color:#2c2f36; line-height: 18px; white-space: nowrap; }
+.finder-side .sitem.sel{ background: linear-gradient(to bottom, #8fb9ef, #4e87df); color:#fff; }
+.finder-main{ flex:1 1 auto; padding: 14px 12px; display:flex; flex-wrap:wrap; align-content:flex-start; gap: 16px 12px; background:#f6f6f6; overflow:auto; }
+.finder-icon{ width: 82px; text-align:center; font-size: 12px; color:#1c1c1c; }
+.finder-icon svg{ width: 58px; height: 58px; display:block; margin: 0 auto 4px; }
+.finder-icon .nm{ display:inline-block; padding: 1px 4px; border-radius: 4px; line-height: 15px; word-break: break-word; }
+.finder-icon.sel .nm{ background: linear-gradient(to bottom, #6ea2ea, #3a74d8); color:#fff; }
+.finder-status{ flex:0 0 22px; height:22px; border-top:1px solid #b5b5b5; background: linear-gradient(#f2f2f2,#e4e4e4); font-size:11px; color:#555; display:flex; align-items:center; justify-content:center; }
+
+.safari-top{ flex:0 0 40px; height:40px; display:flex; align-items:center; gap:8px; padding: 0 10px; border-bottom:1px solid #9a9a9a;
+  background: linear-gradient(to bottom, #f0f0f0 0%, #d5d5d5 50%, #c6c6c6 52%, #dedede 100%); }
+.safari-btn{ width:26px; height:22px; border-radius:5px; border:1px solid #8c8c8c; background: linear-gradient(#fdfdfd,#d9d9d9); font-size:14px; line-height:18px; color:#444; padding:0; }
+.safari-btn:disabled{ color:#b5b5b5; }
+.safari-url{ flex:1; height:22px; line-height:22px; border-radius: 11px; border:1px solid #9d9d9d; background:#fff; box-shadow: inset 0 1px 2px rgba(0,0,0,.18); padding: 0 10px; font-size:12px; color:#333; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.safari-search{ width: 150px; height:22px; line-height:22px; border-radius: 11px; border:1px solid #9d9d9d; background:#fff; padding: 0 10px; font-size:12px; color:#999; overflow:hidden; white-space:nowrap; }
+.safari-page{ background:#fff; padding: 22px 26px; font-family: Helvetica, Arial, sans-serif; font-size: 14px; line-height: 1.55; color:#202020; user-select:text; -webkit-user-select:text; overflow:auto; }
+.safari-page h1{ font-family: Georgia, "Times New Roman", serif; font-weight: normal; font-size: 28px; margin: 0 0 4px; border-bottom: 1px solid #a2a9b1; padding-bottom: 6px; }
+.safari-page h2{ font-family: Georgia, serif; font-weight: normal; font-size: 19px; margin: 18px 0 6px; border-bottom:1px solid #a2a9b1; padding-bottom: 3px; }
+.safari-page p{ margin: 8px 0; }
+.safari-page .sub{ color:#555; font-size: 12px; }
+.safari-page a{ color:#0645ad; }
+
+.mail{ display:flex; height:100%; font-size:12px; background:#fff; }
+.mail-side{ width: 130px; flex:0 0 130px; background: linear-gradient(#e1e3e8,#d5d8df); border-right:1px solid #a6aab3; padding:8px 0; }
+.mail-side .mbox{ padding: 3px 12px; color:#30343c; }
+.mail-side .mbox.sel{ background: linear-gradient(#8fb9ef,#4e87df); color:#fff; }
+.mail-list{ width: 200px; flex:0 0 200px; border-right:1px solid #c0c0c0; background:#f5f5f5; }
+.mail-item{ padding: 6px 10px; border-bottom:1px solid #dcdcdc; }
+.mail-item.sel{ background: linear-gradient(#5d93e3,#3572d4); color:#fff; }
+.mail-item .from{ font-weight:bold; }
+.mail-item .subj{ color:#555; }
+.mail-item.sel .subj{ color:#e8eefc; }
+.mail-read{ flex:1; padding: 14px 16px; overflow:auto; font-size: 13px; line-height:1.5; background:#fff; user-select:text; -webkit-user-select:text; }
+.mail-read .hdr{ border-bottom:1px solid #ddd; padding-bottom:8px; margin-bottom:10px; color:#333; }
+.mail-read .hdr b{ font-size: 15px; }
+
+.ical{ background:#fff; font-family: Helvetica, Arial, sans-serif; height:100%; }
+.ical-head{ background: linear-gradient(#e8574a, #c62f26); color:#fff; padding: 8px 14px; display:flex; justify-content:space-between; align-items:center; }
+.ical-head b{ font-size: 17px; }
+.ical-grid{ display:grid; grid-template-columns: repeat(7, 1fr); border-top:1px solid #ddd; }
+.ical-grid .dow{ text-align:center; font-size:11px; color:#888; padding: 5px 0; background:#f6f6f6; border-bottom:1px solid #e2e2e2; }
+.ical-grid .day{ height: 62px; border-right:1px solid #eee; border-bottom:1px solid #eee; padding: 4px 6px; font-size: 13px; color:#444; }
+.ical-grid .day.dim{ color:#bbb; }
+.ical-grid .day.today{ background:#fdeceb; color:#c62f26; font-weight:bold; }
+.ical-grid .ev{ margin-top:2px; font-size:11px; color:#fff; background:#4a8fe0; border-radius:3px; padding: 1px 4px; white-space:nowrap; overflow:hidden; }
+
+.te{ height:100%; background:#fff; padding: 28px 34px; font-family: "Times New Roman", Georgia, serif; font-size: 15px; line-height: 1.6; color:#111; outline:none; user-select:text; -webkit-user-select:text; overflow:auto; }
+
+.prefs{ height:100%; padding: 18px; background: linear-gradient(#dcdcdc,#c9c9c9); display:flex; flex-wrap:wrap; align-content:flex-start; gap: 16px 14px; }
+.pref{ width: 86px; text-align:center; font-size: 11px; color:#222; }
+.pref svg{ width: 52px; height: 52px; display:block; margin: 0 auto 4px; }
+
+.about{ padding: 22px 26px 18px; text-align:center; background: linear-gradient(#f6f6f6,#e2e2e2); font-size: 12px; color:#222; }
+.about .logo svg{ width: 56px; height: 68px; fill:#333; }
+.about h2{ font-size: 20px; margin: 6px 0 2px; font-weight: normal; letter-spacing: .3px; }
+.about .ver{ color:#555; margin-bottom: 10px; }
+.about hr{ border:none; border-top:1px solid #c4c4c4; margin: 10px 0; }
+.about .row{ display:flex; justify-content:space-between; gap: 18px; text-align:left; line-height: 19px; }
+.about .row span:first-child{ color:#555; }
+.about .note{ margin-top: 10px; font-size: 11px; color:#6b6b6b; line-height: 15px; }
+.about button{ margin-top: 12px; padding: 3px 14px; border-radius: 6px; border:1px solid #8a8a8a; background: linear-gradient(#fff,#dcdcdc); font-size: 12px; }
+
+.trash-view{ height:100%; background:#f6f6f6; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#6b6b6b; font-size: 13px; gap: 10px; }
+.trash-view svg{ width: 72px; height: 72px; opacity:.75; }
+
+/* ---------- Shutdown / restart overlay ---------- */
+#overlay{ position: fixed; inset:0; z-index: 2000; background:#000; display:none; align-items:center; justify-content:center; flex-direction:column; gap: 18px; }
+#overlay.open{ display:flex; }
+#overlay svg{ width: 78px; height: 94px; fill:#cfcfcf; }
+#overlay .spin{ width: 22px; height: 22px; border-radius:50%; border: 3px solid rgba(255,255,255,.25); border-top-color:#fff; animation: spin 1s linear infinite; }
+@keyframes spin{ to{ transform: rotate(360deg); } }
+#overlay .msg{ color:#ddd; font-size: 13px; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 760px){
+  .menu-title.opt{ display:none; }
+  .status-icons{ display:none; }
+  #spotlight-btn .sp-label{ display:none; }
+  .dock-row{ gap: 4px; height: 52px; }
+  .dock-item{ width: 46px; height: 46px; }
+  #dock{ padding: 6px 8px 16px; overflow-x: auto; max-width: calc(100vw - 8px); }
+  .dock-sep{ height: 40px; }
+  .dock-item .tip{ display:none; }
+}
+@media (max-width: 420px){
+  #clock{ font-size: 12px; padding-right: 6px; }
+  .menu-title{ padding: 0 7px; }
+  .finder-side, .mail-side{ display:none; }
+  .mail-list{ width: 120px; flex-basis: 120px; }
+}
+</style>
+</head>
+<body>
+<canvas id="wallpaper" aria-hidden="true"></canvas>
+
+<!-- Menu bar -->
+<header id="menubar" role="menubar" aria-label="Menu bar">
+  <button id="apple-btn" class="menu-title" aria-label="Apple menu" aria-haspopup="true">
+    <svg viewBox="0 0 24 28" aria-hidden="true"><path fill-rule="evenodd" d="M12 8.4 C11.4 7.6 10.2 7 9.1 7 C6.4 7 4 9.6 4 13.4 C4 18.2 7.6 23.8 10.4 23.8 C11.7 23.8 12 22.9 12 22.9 C12 22.9 12.3 23.8 13.6 23.8 C16.4 23.8 20 18.2 20 13.4 C20 9.6 17.6 7 14.9 7 C13.8 7 12.6 7.6 12 8.4 Z M12.7 5.4 C12.9 3.2 14.8 1.4 17.2 1.2 C17.2 3.5 15.4 5.5 12.7 5.4 Z M20.6 13.4 A 3.5 3.5 0 1 1 19.6 13.4 Z"/></svg>
+  </button>
+  <button class="menu-title bold" data-menu="finder">Finder</button>
+  <button class="menu-title opt" data-menu="file">File</button>
+  <button class="menu-title opt" data-menu="edit">Edit</button>
+  <button class="menu-title opt" data-menu="view">View</button>
+  <button class="menu-title opt" data-menu="go">Go</button>
+  <button class="menu-title opt" data-menu="window">Window</button>
+  <button class="menu-title opt" data-menu="help">Help</button>
+
+  <span class="menubar-spacer"></span>
+
+  <div class="status-icons" aria-hidden="true">
+    <svg viewBox="0 0 16 14"><path d="M4.6 1.2 L11 7 L8 10 L8 4 L11 7 L4.6 12.8" fill="none" stroke="#1a1a1a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 16 14"><path d="M1.2 5.4 A 9.6 9.6 0 0 1 14.8 5.4" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round"/><path d="M3.9 8.2 A 5.6 5.6 0 0 1 12.1 8.2" fill="none" stroke="#1a1a1a" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="11.2" r="1.6" fill="#1a1a1a"/></svg>
+    <svg viewBox="0 0 24 14"><rect x="1" y="2.2" width="19" height="9.6" rx="2.6" fill="none" stroke="#1a1a1a" stroke-width="1.5"/><rect x="3.2" y="4.4" width="13" height="5.2" rx="1.2" fill="#1a1a1a"/><rect x="21" y="5" width="2.2" height="4" rx="1" fill="#1a1a1a"/></svg>
+  </div>
+  <div id="clock" aria-live="off">Fri 3:50 AM</div>
+  <button id="spotlight-btn" aria-label="Spotlight" aria-haspopup="true">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.6" cy="6.6" r="4.6" fill="none" stroke="#1a1a1a" stroke-width="1.9"/><path d="M10.2 10.2 L14.6 14.6" stroke="#1a1a1a" stroke-width="2.3" stroke-linecap="round"/><circle cx="6.6" cy="6.6" r="2.6" fill="none" stroke="#1a1a1a" stroke-width="1.1" opacity=".55"/></svg>
+    <span class="sp-label">Wikipedia</span>
+  </button>
+</header>
+
+<!-- Spotlight -->
+<div id="spotlight-backdrop"></div>
+<div id="spotlight" role="search" aria-label="Spotlight">
+  <input id="spotlight-input" type="text" placeholder="Spotlight" autocomplete="off" spellcheck="false" aria-label="Spotlight search">
+  <div id="spotlight-results"></div>
+</div>
+
+<!-- Windows -->
+<main id="windows" aria-label="Desktop"></main>
+
+<!-- Dock -->
+<footer id="dock-wrap">
+  <nav id="dock" aria-label="Dock">
+    <div class="dock-row" id="dock-row"></div>
+  </nav>
+</footer>
+
+<!-- Shutdown / restart overlay -->
+<div id="overlay" role="status">
+  <svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 8.4 C11.4 7.6 10.2 7 9.1 7 C6.4 7 4 9.6 4 13.4 C4 18.2 7.6 23.8 10.4 23.8 C11.7 23.8 12 22.9 12 22.9 C12 22.9 12.3 23.8 13.6 23.8 C16.4 23.8 20 18.2 20 13.4 C20 9.6 17.6 7 14.9 7 C13.8 7 12.6 7.6 12 8.4 Z M12.7 5.4 C12.9 3.2 14.8 1.4 17.2 1.2 C17.2 3.5 15.4 5.5 12.7 5.4 Z"/></svg>
+  <div class="spin" aria-hidden="true"></div>
+  <div class="msg" id="overlay-msg"></div>
+</div>
+
+<script>
+'use strict';
+
+/* ================= Utilities ================= */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+function el(tag, cls, html){
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html !== undefined) n.innerHTML = html;
+  return n;
+}
+function mulberry32(seed){
+  let a = seed >>> 0;
+  return function(){
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* ================= Wallpaper: Andromeda-style galaxy ================= */
+function drawWallpaper(){
+  const c = $('#wallpaper');
+  const ctx = c.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth, h = window.innerHeight;
+  c.width = Math.max(1, Math.round(w * dpr));
+  c.height = Math.max(1, Math.round(h * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const rnd = mulberry32(20100828);
+  const cx = w * 0.52, cy = h * 0.46;
+  const R = Math.min(w, h) * 0.60;
+  const tilt = -0.40;
+  const flat = 0.42;
+
+  // deep-space background
+  let g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.85);
+  g.addColorStop(0, '#141f38');
+  g.addColorStop(0.22, '#0a1122');
+  g.addColorStop(0.55, '#050813');
+  g.addColorStop(1, '#010208');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  // faint nebula washes
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 7; i++){
+    const nx = rnd() * w, ny = rnd() * h, nr = (0.25 + rnd() * 0.35) * Math.max(w, h);
+    const hue = 205 + rnd() * 60;
+    const ng = ctx.createRadialGradient(nx, ny, 0, nx, ny, nr);
+    ng.addColorStop(0, `hsla(${hue}, 55%, 45%, 0.045)`);
+    ng.addColorStop(1, 'hsla(230, 60%, 30%, 0)');
+    ctx.fillStyle = ng;
+    ctx.fillRect(nx - nr, ny - nr, nr * 2, nr * 2);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+
+  // star field
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 1500; i++){
+    const x = rnd() * w, y = rnd() * h;
+    const m = rnd();
+    const r = m < 0.86 ? 0.35 + rnd() * 0.55 : 0.8 + rnd() * 0.9;
+    const a = m < 0.86 ? 0.18 + rnd() * 0.45 : 0.65 + rnd() * 0.35;
+    const tint = rnd();
+    ctx.fillStyle = tint < 0.5 ? `rgba(255,255,255,${a})` : tint < 0.8 ? `rgba(190,215,255,${a})` : `rgba(255,236,200,${a})`;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+  }
+  // bright stars with soft halos
+  for (let i = 0; i < 46; i++){
+    const x = rnd() * w, y = rnd() * h, r = 0.9 + rnd() * 1.3;
+    const hg = ctx.createRadialGradient(x, y, 0, x, y, r * 9);
+    hg.addColorStop(0, 'rgba(255,255,255,0.9)');
+    hg.addColorStop(0.12, 'rgba(200,220,255,0.45)');
+    hg.addColorStop(0.45, 'rgba(140,170,255,0.10)');
+    hg.addColorStop(1, 'rgba(120,150,255,0)');
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.arc(x, y, r * 9, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(x, y, r * 0.55, 0, 6.2832); ctx.fill();
+  }
+
+  // galaxy disc glow (flattened ellipse via transform)
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(tilt);
+  ctx.scale(1, flat);
+  let dg = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.35);
+  dg.addColorStop(0, 'rgba(255,238,220,0.55)');
+  dg.addColorStop(0.10, 'rgba(255,214,190,0.30)');
+  dg.addColorStop(0.28, 'rgba(170,175,235,0.16)');
+  dg.addColorStop(0.55, 'rgba(90,105,190,0.09)');
+  dg.addColorStop(0.8, 'rgba(50,60,140,0.04)');
+  dg.addColorStop(1, 'rgba(20,25,70,0)');
+  ctx.fillStyle = dg;
+  ctx.beginPath(); ctx.arc(0, 0, R * 1.35, 0, 6.2832); ctx.fill();
+  ctx.restore();
+
+  // helper: draw a soft glowing blob in galaxy-plane coordinates
+  function blob(px, py, radius, stops){
+    const sg = ctx.createRadialGradient(px, py, 0, px, py, radius);
+    for (const s of stops) sg.addColorStop(s[0], s[1]);
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(px, py, radius, 0, 6.2832); ctx.fill();
+  }
+  function gal(px, py){ // galaxy plane -> screen
+    const ct = Math.cos(tilt), st = Math.sin(tilt);
+    return [cx + px * ct - py * flat * st, cy + px * st + py * flat * ct];
+  }
+
+  // spiral arms
+  ctx.globalCompositeOperation = 'lighter';
+  const ARMS = 2;
+  for (let arm = 0; arm < ARMS; arm++){
+    const phase = arm * Math.PI;
+    const N = 170;
+    for (let i = 0; i < N; i++){
+      const t = i / N;
+      const theta = phase + t * 3.35 + (rnd() - 0.5) * 0.10;
+      const rr = R * (0.07 + 0.93 * t) * (0.97 + rnd() * 0.08);
+      const wobble = (rnd() - 0.5) * R * 0.045 * (0.4 + t);
+      const px = rr * Math.cos(theta) - wobble * Math.sin(theta);
+      const py = rr * Math.sin(theta) + wobble * Math.cos(theta);
+      const [sx, sy] = gal(px, py);
+      // color: warm core -> blue-white outer
+      const warm = Math.max(0, 1 - t * 2.2);
+      const radius = R * (0.035 + 0.10 * t) * (0.7 + rnd() * 0.7);
+      const alpha = (0.085 * Math.pow(1 - t, 0.9) + 0.022) * (0.7 + rnd() * 0.6);
+      if (warm > 0.35){
+        blob(sx, sy, radius, [[0, `rgba(255,233,208,${alpha * 1.5})`], [0.4, `rgba(255,205,170,${alpha * 0.7})`], [1, 'rgba(255,190,160,0)']]);
+      } else {
+        blob(sx, sy, radius, [[0, `rgba(205,221,255,${alpha * 1.25})`], [0.45, `rgba(160,180,245,${alpha * 0.6})`], [1, 'rgba(120,140,230,0)']]);
+      }
+    }
+    // dense star clusters along arm
+    for (let i = 0; i < 900; i++){
+      const t = Math.pow(rnd(), 1.25);
+      const theta = phase + t * 3.35 + (rnd() - 0.5) * 0.22;
+      const rr = R * (0.08 + 0.92 * t) * (0.92 + rnd() * 0.16);
+      const [sx, sy] = gal(rr * Math.cos(theta), rr * Math.sin(theta));
+      const a = (0.25 + rnd() * 0.55) * (1 - t * 0.55);
+      ctx.fillStyle = rnd() < 0.7 ? `rgba(215,228,255,${a})` : `rgba(255,232,205,${a})`;
+      ctx.beginPath(); ctx.arc(sx, sy, 0.35 + rnd() * 0.7, 0, 6.2832); ctx.fill();
+    }
+  }
+
+  // pink star-forming knots
+  for (let i = 0; i < 44; i++){
+    const arm = i % 2, phase = arm * Math.PI;
+    const t = 0.18 + rnd() * 0.75;
+    const theta = phase + t * 3.35 + (rnd() - 0.5) * 0.16;
+    const rr = R * (0.08 + 0.92 * t) * (0.95 + rnd() * 0.1);
+    const [sx, sy] = gal(rr * Math.cos(theta), rr * Math.sin(theta));
+    blob(sx, sy, R * (0.018 + rnd() * 0.02), [[0, 'rgba(255,150,190,0.45)'], [0.5, 'rgba(230,110,170,0.18)'], [1, 'rgba(200,90,160,0)']]);
+  }
+
+  // dust lanes (subtle dark streaks inside arms)
+  ctx.globalCompositeOperation = 'source-over';
+  for (let arm = 0; arm < 2; arm++){
+    const phase = arm * Math.PI + 0.06;
+    for (let i = 0; i < 46; i++){
+      const t = 0.10 + (i / 46) * 0.82;
+      const theta = phase + t * 3.35;
+      const rr = R * (0.07 + 0.93 * t) * 0.93;
+      const [sx, sy] = gal(rr * Math.cos(theta), rr * Math.sin(theta));
+      const radius = R * (0.03 + 0.055 * t);
+      blob(sx, sy, radius, [[0, 'rgba(6,7,16,0.20)'], [0.6, 'rgba(6,7,16,0.09)'], [1, 'rgba(6,7,16,0)']]);
+    }
+  }
+
+  // bright galactic core
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(tilt);
+  ctx.scale(1, 0.72);
+  let cg = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.22);
+  cg.addColorStop(0, 'rgba(255,252,246,0.98)');
+  cg.addColorStop(0.10, 'rgba(255,238,214,0.85)');
+  cg.addColorStop(0.28, 'rgba(255,205,165,0.40)');
+  cg.addColorStop(0.55, 'rgba(230,160,140,0.15)');
+  cg.addColorStop(1, 'rgba(200,130,120,0)');
+  ctx.fillStyle = cg;
+  ctx.beginPath(); ctx.arc(0, 0, R * 0.22, 0, 6.2832); ctx.fill();
+  ctx.restore();
+
+  // vignette
+  ctx.globalCompositeOperation = 'source-over';
+  const vg = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.35, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(0.75, 'rgba(0,0,0,0.22)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.62)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, w, h);
+}
+
+/* ================= SVG icon library (original artwork in Aqua style) ================= */
+const SV = (inner, vb = '0 0 58 58') => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+
+const ICONS = {};
+ICONS.finder = SV(`
+  <defs>
+    <linearGradient id="fnd-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fe0fb"/><stop offset=".5" stop-color="#4db4ef"/><stop offset="1" stop-color="#1b7fd6"/></linearGradient>
+    <linearGradient id="fnd-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdf1ff"/><stop offset="1" stop-color="#5cc0f2"/></linearGradient>
+  </defs>
+  <rect x="4" y="4" width="50" height="50" rx="11" fill="url(#fnd-b)" stroke="#0d5aa6"/>
+  <path d="M15 4 H29 V54 H15 A11 11 0 0 1 4 43 V15 A11 11 0 0 1 15 4 Z" fill="url(#fnd-l)"/>
+  <path d="M29 4 C34 20 24 38 29 54" fill="none" stroke="#0d5aa6" stroke-width="1" opacity=".3"/>
+  <ellipse cx="29" cy="9" rx="21" ry="7" fill="#fff" opacity=".16"/>
+  <rect x="19" y="21" width="4.6" height="9" rx="2.3" fill="#0f3f77"/>
+  <rect x="34.4" y="21" width="4.6" height="9" rx="2.3" fill="#0f3f77"/>
+  <path d="M17.5 37 Q29 47 40.5 37" fill="none" stroke="#0f3f77" stroke-width="3.6" stroke-linecap="round"/>`);
+
+ICONS.dashboard = (() => {
+  let ticks = '';
+  for (let i = 0; i < 11; i++){
+    const a = Math.PI * (0.82 + (i / 10) * 1.36);
+    const x1 = 29 + Math.cos(a) * 15.5, y1 = 29 + Math.sin(a) * 15.5;
+    const x2 = 29 + Math.cos(a) * 19.5, y2 = 29 + Math.sin(a) * 19.5;
+    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#e8e8e8" stroke-width="2" stroke-linecap="round"/>`;
+  }
+  return SV(`
+  <defs><radialGradient id="db-b" cx=".35" cy=".28" r=".95"><stop offset="0" stop-color="#7a7a7e"/><stop offset=".55" stop-color="#333336"/><stop offset="1" stop-color="#0e0e10"/></radialGradient></defs>
+  <circle cx="29" cy="29" r="25" fill="url(#db-b)" stroke="#0b0b0d"/>
+  <circle cx="29" cy="29" r="20.5" fill="#3d3d41" stroke="#8a8a8e" stroke-width="1"/>
+  ${ticks}
+  <path d="M29 29 L41 36" stroke="#ff5646" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="29" cy="29" r="3.4" fill="#dcdcdc" stroke="#3a3a3a"/>
+  <path d="M12 20 A20 20 0 0 1 40 10" fill="none" stroke="#fff" stroke-width="2" opacity=".18"/>`);
+})();
+
+ICONS.safari = (() => {
+  let ticks = '';
+  for (let i = 0; i < 16; i++){
+    const a = (i / 16) * Math.PI * 2;
+    const big = i % 4 === 0;
+    const x1 = 29 + Math.cos(a) * 15, y1 = 29 + Math.sin(a) * 15;
+    const x2 = 29 + Math.cos(a) * (big ? 18.5 : 17), y2 = 29 + Math.sin(a) * (big ? 18.5 : 17);
+    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#3d6fb8" stroke-width="${big ? 1.6 : 1}" opacity=".8"/>`;
+  }
+  return SV(`
+  <defs><radialGradient id="sf-b" cx=".35" cy=".25" r=".95"><stop offset="0" stop-color="#b4e9ff"/><stop offset=".45" stop-color="#3fa3f2"/><stop offset="1" stop-color="#0a4ec2"/></radialGradient></defs>
+  <circle cx="29" cy="29" r="25" fill="url(#sf-b)" stroke="#0a3f9a"/>
+  <circle cx="29" cy="29" r="20.5" fill="#eff8ff" stroke="#2b6fd6" stroke-width="1.6"/>
+  ${ticks}
+  <g transform="rotate(42 29 29)">
+    <path d="M29 11 L33 29 L29 29 Z" fill="#e33a2e"/>
+    <path d="M29 47 L25 29 L29 29 Z" fill="#f7f7f7" stroke="#9aa4b4" stroke-width=".8"/>
+  </g>
+  <circle cx="29" cy="29" r="2.3" fill="#fff" stroke="#555"/>`);
+})();
+
+ICONS.mail = SV(`
+  <defs><linearGradient id="ml-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fdcff"/><stop offset=".55" stop-color="#3f9be8"/><stop offset="1" stop-color="#0f5fc4"/></linearGradient></defs>
+  <rect x="7" y="5" width="44" height="48" rx="2" fill="#fff" stroke="#bdbdbd" stroke-dasharray="3 2"/>
+  <rect x="11" y="9" width="36" height="40" fill="url(#ml-b)"/>
+  <path d="M12 35 Q20 23 29 30 Q38 23 46 34 Q36 29 29 35 Q22 29 12 35 Z" fill="#fff" opacity=".95"/>
+  <path d="M11 9 H47 V13 H11 Z" fill="#fff" opacity=".25"/>`);
+
+ICONS.addressbook = SV(`
+  <defs><linearGradient id="ab-b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a5a26"/><stop offset=".22" stop-color="#d99a58"/><stop offset=".8" stop-color="#b57436"/><stop offset="1" stop-color="#7a4318"/></linearGradient></defs>
+  <rect x="9" y="5" width="40" height="48" rx="4" fill="url(#ab-b)" stroke="#5a3010"/>
+  <rect x="9" y="5" width="9" height="48" rx="4" fill="#6b3a14" opacity=".65"/>
+  <rect x="47" y="11" width="6" height="8" rx="1.5" fill="#4a8fe0"/>
+  <rect x="47" y="22" width="6" height="8" rx="1.5" fill="#e0b23c"/>
+  <rect x="47" y="33" width="6" height="8" rx="1.5" fill="#57b84a"/>
+  <rect x="47" y="44" width="6" height="8" rx="1.5" fill="#d8564a"/>
+  <circle cx="31" cy="21" r="7" fill="#f6e8d6"/>
+  <path d="M18 45 C18 35 24 31 31 31 C38 31 44 35 44 45 Z" fill="#f6e8d6"/>`);
+
+ICONS.ical = SV(`
+  <defs><linearGradient id="ic-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0655a"/><stop offset="1" stop-color="#c22e25"/></linearGradient></defs>
+  <rect x="7" y="3" width="44" height="52" rx="5" fill="#fff" stroke="#9a9a9a"/>
+  <path d="M7 8 a5 5 0 0 1 5 -5 h34 a5 5 0 0 1 5 5 v11 H7 Z" fill="url(#ic-r)"/>
+  <text x="29" y="15.5" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="9" font-weight="bold" fill="#fff">iCal</text>
+  <text x="29" y="47" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="33" font-weight="bold" fill="#3c3c3c">2</text>`);
+
+ICONS.itunes = SV(`
+  <defs>
+    <radialGradient id="it-b" cx=".35" cy=".25" r=".95"><stop offset="0" stop-color="#c7ecff"/><stop offset=".45" stop-color="#3f9ef0"/><stop offset="1" stop-color="#0d4fc0"/></radialGradient>
+    <linearGradient id="it-n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a96"/><stop offset="1" stop-color="#c01830"/></linearGradient>
+  </defs>
+  <circle cx="29" cy="29" r="25" fill="url(#it-b)" stroke="#0b3f9c"/>
+  <g fill="url(#it-n)">
+    <ellipse cx="20" cy="41" rx="6.5" ry="4.6" transform="rotate(-20 20 41)"/>
+    <ellipse cx="38" cy="36" rx="6.5" ry="4.6" transform="rotate(-20 38 36)"/>
+    <path d="M24.6 41 V21 L44 16 V36 H41 V21.4 L27.6 24.6 V41 Z"/>
+  </g>`);
+
+ICONS.iphoto = SV(`
+  <defs><linearGradient id="ip-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdd93"/><stop offset=".5" stop-color="#ff8f5e"/><stop offset="1" stop-color="#8a3e86"/></linearGradient></defs>
+  <rect x="5" y="5" width="48" height="48" rx="6" fill="#fff" stroke="#b0b0b0"/>
+  <rect x="9" y="9" width="40" height="40" rx="2" fill="url(#ip-s)"/>
+  <circle cx="38" cy="19" r="5" fill="#fff3c4" opacity=".95"/>
+  <path d="M9 41 Q20 33 30 39 T49 37 V49 H9 Z" fill="#2a3f7a" opacity=".85"/>
+  <g fill="#1b140f">
+    <path d="M22 49 C21 41 20 35 18.5 30 L21 29.4 C22.6 35 24 41 25 49 Z"/>
+    <path d="M19 29.6 Q13 22 7 25 Q13 27 19 29.6 Z"/>
+    <path d="M19 29.6 Q12 30 9 36 Q15 33 19 29.6 Z"/>
+    <path d="M19.6 29.4 Q26 22 32 25 Q26 27 19.6 29.4 Z"/>
+    <path d="M19.6 29.4 Q27 29 31 35 Q24 32 19.6 29.4 Z"/>
+    <path d="M19.4 29 Q19 21 20 16 Q21 22 19.4 29 Z"/>
+  </g>`);
+
+ICONS.itunesstore = SV(`
+  <defs><radialGradient id="is-b" cx=".35" cy=".25" r=".95"><stop offset="0" stop-color="#c7ecff"/><stop offset=".45" stop-color="#3f9ef0"/><stop offset="1" stop-color="#0d4fc0"/></radialGradient></defs>
+  <circle cx="29" cy="29" r="25" fill="url(#is-b)" stroke="#0b3f9c"/>
+  <g fill="#fff">
+    <ellipse cx="22" cy="40" rx="5.6" ry="4" transform="rotate(-20 22 40)"/>
+    <ellipse cx="37" cy="36" rx="5.6" ry="4" transform="rotate(-20 37 36)"/>
+    <path d="M26 40 V21 L41 17 V36 H38.6 V20.6 L28.4 23.2 V40 Z"/>
+  </g>`);
+
+ICONS.quicktime = SV(`
+  <defs><radialGradient id="qt-b" cx=".35" cy=".25" r=".95"><stop offset="0" stop-color="#a9e4ff"/><stop offset=".45" stop-color="#2f9bf0"/><stop offset="1" stop-color="#0a48b8"/></radialGradient></defs>
+  <circle cx="29" cy="29" r="25" fill="url(#qt-b)" stroke="#0b3f9c"/>
+  <circle cx="27" cy="27" r="10.5" fill="none" stroke="#fff" stroke-width="6"/>
+  <path d="M34 34 L43 43" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`);
+
+ICONS.ichat = SV(`
+  <defs><linearGradient id="ch-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b0f4c8"/><stop offset=".5" stop-color="#3fc46f"/><stop offset="1" stop-color="#178a44"/></linearGradient></defs>
+  <path d="M29 5 C15 5 5 14 5 25 C5 33 10 39 18 42 L18 52 L28 44 C43 44 53 35 53 25 C53 14 43 5 29 5 Z" fill="url(#ch-b)" stroke="#0f6a33"/>
+  <rect x="19" y="18" width="15" height="13" rx="2.6" fill="#fff"/>
+  <path d="M35 24 L42 19.5 V30 L35 26 Z" fill="#fff"/>`);
+
+ICONS.textedit = SV(`
+  <rect x="10" y="5" width="38" height="48" rx="3" fill="#fff" stroke="#a8a8a8"/>
+  <g stroke="#cfd6e2" stroke-width="1.5"><line x1="15" y1="16" x2="43" y2="16"/><line x1="15" y1="22" x2="43" y2="22"/><line x1="15" y1="28" x2="43" y2="28"/><line x1="15" y1="34" x2="43" y2="34"/><line x1="15" y1="40" x2="35" y2="40"/></g>
+  <g transform="rotate(36 41 30)">
+    <rect x="39" y="10" width="5.5" height="30" rx="1.6" fill="#f2a33c" stroke="#b5701a"/>
+    <path d="M39 40 L41.75 48 L44.5 40 Z" fill="#3a3a3a"/>
+  </g>`);
+
+ICONS.preview = SV(`
+  <defs><linearGradient id="pv-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd2ff"/><stop offset="1" stop-color="#e8f6ff"/></linearGradient></defs>
+  <rect x="4" y="8" width="44" height="42" rx="4" fill="#fff" stroke="#a8a8a8"/>
+  <rect x="8" y="12" width="36" height="34" fill="url(#pv-s)"/>
+  <path d="M8 38 Q18 32 28 37 T44 35 V46 H8 Z" fill="#3d7a4f"/>
+  <circle cx="39" cy="38" r="8.5" fill="rgba(200,232,255,.55)" stroke="#3a3a3a" stroke-width="2.4"/>
+  <path d="M45 44 L52 51" stroke="#2c2c2c" stroke-width="4" stroke-linecap="round"/>`);
+
+ICONS.prefs = SV(`
+  <defs><linearGradient id="sp-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".5" stop-color="#c4c6cb"/><stop offset="1" stop-color="#8d9096"/></linearGradient></defs>
+  <rect x="4" y="4" width="50" height="50" rx="11" fill="url(#sp-g)" stroke="#6f6f6f"/>
+  <circle cx="22" cy="24" r="10" fill="none" stroke="#3c3c3c" stroke-width="6" stroke-dasharray="3.4 3.4"/>
+  <circle cx="22" cy="24" r="6.6" fill="#dedede" stroke="#3c3c3c" stroke-width="2"/>
+  <circle cx="22" cy="24" r="2.4" fill="#3c3c3c"/>
+  <circle cx="39" cy="39" r="6.6" fill="none" stroke="#3c3c3c" stroke-width="4.6" stroke-dasharray="2.6 2.6"/>
+  <circle cx="39" cy="39" r="4.2" fill="#dedede" stroke="#3c3c3c" stroke-width="1.8"/>
+  <circle cx="39" cy="39" r="1.6" fill="#3c3c3c"/>`);
+
+ICONS.apps = SV(`
+  <defs><linearGradient id="af-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4e2ff"/><stop offset=".5" stop-color="#3f9ae8"/><stop offset="1" stop-color="#1b64c4"/></linearGradient></defs>
+  <path d="M5 14 a4 4 0 0 1 4 -4 h12 l5 5 h23 a4 4 0 0 1 4 4 v27 a4 4 0 0 1 -4 4 h-40 a4 4 0 0 1 -4 -4 Z" fill="url(#af-b)" stroke="#1552a0"/>
+  <text x="29" y="46" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="26" font-weight="bold" fill="#fff">A</text>`);
+
+ICONS.docs = SV(`
+  <rect x="9" y="9" width="36" height="46" rx="3" fill="#dcdcdc" stroke="#9a9a9a"/>
+  <rect x="12" y="6" width="36" height="46" rx="3" fill="#efefef" stroke="#a8a8a8"/>
+  <rect x="15" y="3" width="36" height="46" rx="3" fill="#fff" stroke="#b0b0b0"/>
+  <g stroke="#c8d0dc" stroke-width="1.5"><line x1="20" y1="13" x2="45" y2="13"/><line x1="20" y1="19" x2="45" y2="19"/><line x1="20" y1="25" x2="45" y2="25"/><line x1="20" y1="31" x2="45" y2="31"/><line x1="20" y1="37" x2="38" y2="37"/></g>`);
+
+ICONS.trash = SV(`
+  <defs><linearGradient id="tr-b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b4b8bf"/><stop offset=".35" stop-color="#eef0f3"/><stop offset=".7" stop-color="#9b9fa7"/><stop offset="1" stop-color="#c6cad0"/></linearGradient></defs>
+  <path d="M14 16 H44 L40 53 A3 3 0 0 1 37 55 H21 A3 3 0 0 1 18 53 Z" fill="url(#tr-b)" stroke="#5d6168"/>
+  <g stroke="#6f747c" stroke-width="1" opacity=".65">
+    <line x1="21" y1="20" x2="22" y2="52"/><line x1="26" y1="20" x2="26" y2="53"/><line x1="32" y1="20" x2="32" y2="53"/><line x1="37" y1="20" x2="36" y2="52"/>
+  </g>
+  <ellipse cx="29" cy="16" rx="15" ry="4.2" fill="#dfe2e7" stroke="#5d6168"/>
+  <ellipse cx="29" cy="16" rx="11.5" ry="2.6" fill="#7d838c"/>`);
+
+/* --- utility icons (Finder contents, Spotlight results, Preferences) --- */
+ICONS.hdd = SV(`
+  <defs><linearGradient id="hd-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f6f6"/><stop offset=".5" stop-color="#cfd2d8"/><stop offset="1" stop-color="#8f9299"/></linearGradient></defs>
+  <rect x="5" y="14" width="48" height="30" rx="7" fill="url(#hd-b)" stroke="#6f7278"/>
+  <circle cx="29" cy="29" r="10" fill="#eceef2" stroke="#8a8d94"/>
+  <circle cx="29" cy="29" r="7.5" fill="none" stroke="#c3c6cc" stroke-width="1"/>
+  <circle cx="29" cy="29" r="2.4" fill="#777"/>
+  <rect x="40" y="23" width="8" height="3" rx="1.5" fill="#7cbf5a"/>`);
+
+ICONS.folder = SV(`
+  <defs><linearGradient id="fo-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4e2ff"/><stop offset=".5" stop-color="#3f9ae8"/><stop offset="1" stop-color="#1b64c4"/></linearGradient></defs>
+  <path d="M4 14 a4 4 0 0 1 4 -4 h12 l5 5 h25 a4 4 0 0 1 4 4 v27 a4 4 0 0 1 -4 4 h-42 a4 4 0 0 1 -4 -4 Z" fill="url(#fo-b)" stroke="#1552a0"/>`);
+
+ICONS.home = SV(`
+  <path d="M29 6 L54 28 H47 V51 H36 V36 H22 V51 H11 V28 H4 Z" fill="#e8e8e8" stroke="#7a7a7a" stroke-width="1.5"/>
+  <rect x="22" y="36" width="14" height="15" fill="#7a4a1e"/>
+  <path d="M29 6 L54 28 H4 Z" fill="#c44a3a" stroke="#7a241a" stroke-width="1.5"/>`);
+
+ICONS.desktop = SV(`
+  <rect x="4" y="9" width="50" height="34" rx="3" fill="#2a3a5c" stroke="#1a1a1a" stroke-width="1.5"/>
+  <circle cx="20" cy="22" r="7" fill="#ffd27a" opacity=".85"/>
+  <path d="M4 34 Q18 24 30 31 T54 30 V43 H4 Z" fill="#1d3b2a" opacity=".9"/>
+  <path d="M22 43 H36 L39 50 H19 Z" fill="#b9bcc2" stroke="#6a6a6a"/>
+  <rect x="14" y="50" width="30" height="3.5" rx="1.7" fill="#d4d6da" stroke="#6a6a6a"/>`);
+
+ICONS.page = SV(`
+  <path d="M12 4 H37 L46 14 V54 H12 Z" fill="#fff" stroke="#9a9a9a" stroke-width="1.5"/>
+  <path d="M37 4 V14 H46" fill="#e4e8ef" stroke="#9a9a9a" stroke-width="1.5"/>
+  <g stroke="#c8d0dc" stroke-width="1.6"><line x1="18" y1="23" x2="40" y2="23"/><line x1="18" y1="30" x2="40" y2="30"/><line x1="18" y1="37" x2="40" y2="37"/><line x1="18" y1="44" x2="33" y2="44"/></g>`);
+
+ICONS.book = SV(`
+  <rect x="10" y="6" width="38" height="46" rx="3" fill="#fff" stroke="#9a9a9a" stroke-width="1.5"/>
+  <rect x="10" y="6" width="8" height="46" rx="3" fill="#c9ccd2" stroke="#9a9a9a"/>
+  <g stroke="#c8d0dc" stroke-width="1.6"><line x1="23" y1="17" x2="44" y2="17"/><line x1="23" y1="24" x2="44" y2="24"/><line x1="23" y1="31" x2="44" y2="31"/><line x1="23" y1="38" x2="38" y2="38"/></g>`);
+
+/* Preferences pane icons */
+ICONS.pfAppearance = SV(`
+  <rect x="5" y="9" width="48" height="34" rx="4" fill="#4a91ea" stroke="#1b4fa0" stroke-width="1.5"/>
+  <rect x="11" y="15" width="36" height="22" rx="2" fill="#fff"/>
+  <rect x="11" y="15" width="36" height="5" fill="#2a6fd6"/>
+  <rect x="22" y="43" width="14" height="4" fill="#9aa"/>`);
+ICONS.pfDock = SV(`
+  <rect x="5" y="38" width="48" height="12" rx="6" fill="rgba(200,210,230,.8)" stroke="#7a8496"/>
+  <g><circle cx="15" cy="44" r="4" fill="#4db4ef"/><circle cx="26" cy="44" r="4" fill="#e33a2e"/><circle cx="37" cy="44" r="4" fill="#3fc46f"/><circle cx="47" cy="44" r="4" fill="#f0b429"/></g>`);
+ICONS.pfSecurity = SV(`
+  <rect x="14" y="26" width="30" height="24" rx="4" fill="#e0b23c" stroke="#8a6412" stroke-width="1.5"/>
+  <path d="M20 26 V19 a9 9 0 0 1 18 0 V26" fill="none" stroke="#6f7378" stroke-width="5"/>
+  <circle cx="29" cy="37" r="3.5" fill="#6b4d0e"/>`);
+ICONS.pfDisplays = SV(`
+  <rect x="4" y="9" width="50" height="33" rx="3" fill="#2a2f3a" stroke="#111" stroke-width="1.5"/>
+  <rect x="7" y="12" width="44" height="27" fill="#6fc0f2"/>
+  <path d="M22 42 H36 L39 50 H19 Z" fill="#b9bcc2" stroke="#6a6a6a"/>
+  <rect x="14" y="50" width="30" height="3.5" rx="1.7" fill="#d4d6da" stroke="#6a6a6a"/>`);
+ICONS.pfSound = SV(`
+  <path d="M8 22 H18 L30 12 V46 L18 36 H8 Z" fill="#4a4f57" stroke="#22262c"/>
+  <path d="M37 20 a11 11 0 0 1 0 18" fill="none" stroke="#4a91ea" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M43 14 a19 19 0 0 1 0 30" fill="none" stroke="#4a91ea" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>`);
+ICONS.pfNetwork = SV(`
+  <circle cx="29" cy="29" r="23" fill="#3f9ae8" stroke="#1b4fa0" stroke-width="1.5"/>
+  <ellipse cx="29" cy="29" rx="10" ry="23" fill="none" stroke="#fff" stroke-width="2"/>
+  <line x1="6" y1="29" x2="52" y2="29" stroke="#fff" stroke-width="2"/>
+  <path d="M10 17 H48 M10 41 H48" stroke="#fff" stroke-width="2"/>`);
+ICONS.pfKeyboard = SV(`
+  <rect x="4" y="17" width="50" height="26" rx="4" fill="#e6e8ec" stroke="#6f7278" stroke-width="1.5"/>
+  <g fill="#4a4f57"><rect x="9" y="22" width="6" height="5" rx="1"/><rect x="18" y="22" width="6" height="5" rx="1"/><rect x="27" y="22" width="6" height="5" rx="1"/><rect x="36" y="22" width="6" height="5" rx="1"/><rect x="44" y="22" width="6" height="5" rx="1"/>
+  <rect x="9" y="30" width="6" height="5" rx="1"/><rect x="18" y="30" width="6" height="5" rx="1"/><rect x="27" y="30" width="6" height="5" rx="1"/><rect x="36" y="30" width="6" height="5" rx="1"/><rect x="18" y="37" width="22" height="4" rx="1"/></g>`);
+ICONS.pfMouse = SV(`
+  <rect x="17" y="6" width="24" height="46" rx="12" fill="#e9ebef" stroke="#6f7278" stroke-width="1.5"/>
+  <line x1="29" y1="6" x2="29" y2="24" stroke="#6f7278" stroke-width="1.5"/>
+  <line x1="17" y1="24" x2="41" y2="24" stroke="#6f7278" stroke-width="1.5"/>
+  <rect x="26" y="12" width="6" height="8" rx="3" fill="#4a91ea"/>`);
+ICONS.pfSharing = SV(`
+  <rect x="8" y="18" width="42" height="30" rx="4" fill="#3f9ae8" stroke="#1552a0" stroke-width="1.5"/>
+  <path d="M8 26 L29 40 L50 26" fill="none" stroke="#fff" stroke-width="3"/>
+  <path d="M20 10 H38 L39 18 H19 Z" fill="#e9ebef" stroke="#6f7278"/>`);
+ICONS.pfUsers = SV(`
+  <circle cx="29" cy="19" r="9" fill="#f0c9a0" stroke="#8a6a4a" stroke-width="1.5"/>
+  <path d="M10 52 C10 38 19 32 29 32 C39 32 48 38 48 52 Z" fill="#4a91ea" stroke="#1b4fa0" stroke-width="1.5"/>`);
+ICONS.pfTime = SV(`
+  <circle cx="29" cy="29" r="23" fill="#f2f2f2" stroke="#6f7278" stroke-width="2"/>
+  <circle cx="29" cy="29" r="19" fill="#fff" stroke="#c4c4c4"/>
+  <path d="M29 29 V15 M29 29 L39 35" stroke="#222" stroke-width="3" stroke-linecap="round"/>`);
+
+/* ================= Application state ================= */
+const DOCK = [
+  { id: 'finder',   name: 'Finder',              icon: ICONS.finder,       app: 'finder' },
+  { id: 'dashboard',name: 'Dashboard',           icon: ICONS.dashboard,    app: 'dashboard' },
+  { id: 'safari',   name: 'Safari',              icon: ICONS.safari,       app: 'safari' },
+  { id: 'mail',     name: 'Mail',                icon: ICONS.mail,         app: 'mail' },
+  { id: 'addressbook', name: 'Address Book',     icon: ICONS.addressbook,  app: 'addressbook' },
+  { id: 'ical',     name: 'iCal',                icon: ICONS.ical,         app: 'ical' },
+  { id: 'itunes',   name: 'iTunes',              icon: ICONS.itunes,       app: 'itunes' },
+  { id: 'iphoto',   name: 'iPhoto',              icon: ICONS.iphoto,       app: 'iphoto' },
+  { id: 'itunesstore', name: 'iTunes Store',     icon: ICONS.itunesstore,  app: 'safari' },
+  { id: 'quicktime',name: 'QuickTime Player',    icon: ICONS.quicktime,    app: 'quicktime' },
+  { id: 'ichat',    name: 'iChat',               icon: ICONS.ichat,        app: 'ichat' },
+  { id: 'textedit', name: 'TextEdit',            icon: ICONS.textedit,     app: 'textedit' },
+  { id: 'preview',  name: 'Preview',             icon: ICONS.preview,      app: 'preview' },
+  { id: 'prefs',    name: 'System Preferences',  icon: ICONS.prefs,        app: 'prefs' },
+  { sep: true },
+  { id: 'apps',     name: 'Applications',        icon: ICONS.apps,         app: 'finder', folder: 'apps' },
+  { id: 'docs',     name: 'Documents',           icon: ICONS.docs,         app: 'finder', folder: 'docs' },
+  { id: 'trash',    name: 'Trash',               icon: ICONS.trash,        app: 'trash' },
+];
+
+const openWindows = new Map(); // appId -> window element
+const dockRow = $('#dock-row');
+const dockButtons = [];        // [{ id, app, btn }]
+
+function buildDock(){
+  for (const d of DOCK){
+    if (d.sep){
+      dockRow.appendChild(el('div', 'dock-sep'));
+      continue;
+    }
+    const b = el('button', 'dock-item');
+    b.type = 'button';
+    b.dataset.id = d.id;
+    b.setAttribute('aria-label', d.name);
+    b.innerHTML = d.icon + `<span class="tip">${d.name}</span>`;
+    b.addEventListener('click', () => {
+      if (d.app) openApp(d.app, { folder: d.folder, dockId: d.id });
+    });
+    dockRow.appendChild(b);
+    dockButtons.push({ d, btn: b });
+  }
+}
+
+/* Dock magnification (Leopard/Snow Leopard style) */
+function initDockMagnify(){
+  const dock = $('#dock');
+  const SIGMA = 72, MAX = 0.82;
+  let centers = [];
+  function measure(){
+    centers = dockButtons.map(({ btn }) => btn.offsetLeft + btn.offsetWidth / 2);
+  }
+  function reset(){
+    for (const { btn } of dockButtons){
+      btn.style.transition = 'transform .18s ease-out';
+      btn.style.transform = '';
+    }
+  }
+  dock.addEventListener('pointerenter', () => {
+    if (window.matchMedia('(max-width: 760px)').matches) return;
+    measure();
+    for (const { btn } of dockButtons) btn.style.transition = 'none';
+  });
+  dock.addEventListener('pointermove', (evt) => {
+    if (window.matchMedia('(max-width: 760px)').matches) return;
+    if (!centers.length) measure();
+    const x = evt.clientX - dock.getBoundingClientRect().left;
+    dockButtons.forEach(({ btn }, i) => {
+      const dx = x - centers[i];
+      const lift = MAX * Math.exp(-(dx * dx) / (2 * SIGMA * SIGMA));
+      const s = 1 + lift;
+      btn.style.transform = `translateY(${(-lift * 30).toFixed(1)}px) scale(${s.toFixed(3)})`;
+      btn.style.setProperty('--s', s.toFixed(3));
+    });
+  });
+  dock.addEventListener('pointerleave', reset);
+  window.addEventListener('resize', () => { centers = []; reset(); });
+}
+
+function syncDockRunning(){
+  for (const { d, btn } of dockButtons){
+    const w = d.app ? openWindows.get(d.app) : null;
+    const running = d.app === 'finder' ? true : !!(w && !w.hidden);
+    btn.classList.toggle('running', !!running);
+  }
+}
+
+/* ================= Menus ================= */
+const MENUS = {
+  apple: [
+    { label: 'About This Mac', action: () => openAbout() },
+    { sep: 1 },
+    { label: 'Software Update…', disabled: true },
+    { sep: 1 },
+    { label: 'System Preferences…', action: () => openApp('prefs') },
+    { label: 'Dock', disabled: true },
+    { sep: 1 },
+    { label: 'Sleep', action: () => sleepScreen() },
+    { label: 'Restart…', action: () => restartOrShut("Are you sure you want to restart your computer now?", 'Restarting…', restart) },
+    { label: 'Shut Down…', action: () => restartOrShut("Are you sure you want to shut down your computer now?", 'Shutting down…', null) },
+    { sep: 1 },
+    { label: 'Log Out Lemon…', shortcut: '⇧⌘Q', action: () => restartOrShut("Are you sure you want to log out now?", 'Logging out…', null) },
+  ],
+  finder: [
+    { label: 'About Finder', action: () => openAbout() },
+    { sep: 1 },
+    { label: 'Preferences…', shortcut: '⌘,', disabled: true },
+    { sep: 1 },
+    { label: 'Empty Trash…', shortcut: '⇧⌘⌫', disabled: true },
+    { sep: 1 },
+    { label: 'Services', disabled: true },
+    { sep: 1 },
+    { label: 'Hide Finder', shortcut: '⌘H', action: () => hideAllWindows() },
+    { label: 'Hide Others', shortcut: '⌥⌘H', disabled: true },
+    { label: 'Show All', disabled: true },
+  ],
+  file: [
+    { label: 'New Finder Window', shortcut: '⌘N', action: () => openApp('finder', { forceNew: true }) },
+    { label: 'New Folder', shortcut: '⇧⌘N', disabled: true },
+    { label: 'Open', shortcut: '⌘O', disabled: true },
+    { sep: 1 },
+    { label: 'Close Window', shortcut: '⌘W', action: () => hideAllWindows() },
+    { label: 'Print…', shortcut: '⌘P', disabled: true },
+  ],
+  edit: [
+    { label: 'Undo', shortcut: '⌘Z', disabled: true },
+    { sep: 1 },
+    { label: 'Cut', shortcut: '⌘X', disabled: true },
+    { label: 'Copy', shortcut: '⌘C', disabled: true },
+    { label: 'Paste', shortcut: '⌘V', disabled: true },
+    { label: 'Select All', shortcut: '⌘A', disabled: true },
+    { sep: 1 },
+    { label: 'Show Clipboard', disabled: true },
+  ],
+  view: [
+    { label: 'as Icons', shortcut: '⌘1', check: true },
+    { label: 'as List', shortcut: '⌘2' },
+    { label: 'as Columns', shortcut: '⌘3' },
+    { label: 'as Cover Flow', shortcut: '⌘4' },
+    { sep: 1 },
+    { label: 'Hide Toolbar', shortcut: '⌥⌘T', disabled: true },
+    { label: 'Hide Status Bar', shortcut: '⌘/', disabled: true },
+    { label: 'Hide Path Bar', shortcut: '⌥⌘P', disabled: true },
+  ],
+  go: [
+    { label: 'Back', shortcut: '⌘[', action: () => openApp('finder') },
+    { label: 'Forward', shortcut: '⌘]', disabled: true },
+    { label: 'Enclosing Folder', shortcut: '⌘↑', disabled: true },
+    { sep: 1 },
+    { label: 'Computer', shortcut: '⇧⌘C', action: () => openApp('finder') },
+    { label: 'Home', shortcut: '⇧⌘H', action: () => openApp('finder', { folder: 'home' }) },
+    { label: 'Desktop', shortcut: '⇧⌘D', action: () => openApp('finder', { folder: 'desktop' }) },
+    { label: 'Applications', shortcut: '⇧⌘A', action: () => openApp('finder', { folder: 'apps' }) },
+    { label: 'Documents', shortcut: '⇧⌘O', action: () => openApp('finder', { folder: 'docs' }) },
+    { sep: 1 },
+    { label: 'Connect to Server…', shortcut: '⌘K', disabled: true },
+  ],
+  window: [
+    { label: 'Minimize', shortcut: '⌘M', action: () => minimizeTopWindow() },
+    { label: 'Zoom', disabled: true },
+    { sep: 1 },
+    { label: 'Bring All to Front', action: () => { for (const w of document.querySelectorAll('.win')) w.style.zIndex = ++windowTopZ; } },
+  ],
+  help: [
+    { label: 'Finder Help', disabled: true },
+    { sep: 1 },
+    { label: 'Mac Help', disabled: true },
+  ],
+};
+
+let openMenuName = null;
+let openPopup = null;
+let openMenuBtn = null;
+let windowTopZ = 100;
+
+function closeMenu(){
+  if (openPopup) openPopup.remove();
+  if (openMenuBtn) openMenuBtn.classList.remove('open');
+  openPopup = null; openMenuBtn = null; openMenuName = null;
+}
+function openMenu(name, btn){
+  closeMenu();
+  const items = MENUS[name] || [];
+  const pop = el('div', 'menu-popup');
+  pop.setAttribute('role', 'menu');
+  for (const it of items){
+    if (it.sep){ pop.appendChild(el('div', 'menu-sep')); continue; }
+    const row = el('div', 'menu-item' + (it.disabled ? ' disabled' : ''));
+    row.setAttribute('role', 'menuitem');
+    row.innerHTML = `<span>${it.check ? '<span class="check">✓</span>' : ''}${it.label}</span>` + (it.shortcut ? `<span class="sc">${it.shortcut}</span>` : '');
+    if (!it.disabled && it.action){
+      row.addEventListener('click', () => { closeMenu(); it.action(); });
+    }
+    pop.appendChild(row);
+  }
+  document.body.appendChild(pop);
+  const r = btn.getBoundingClientRect();
+  const left = Math.min(r.left, Math.max(4, window.innerWidth - pop.offsetWidth - 4));
+  pop.style.left = Math.max(4, left) + 'px';
+  pop.style.top = 'var(--menubar-h)';
+  btn.classList.add('open');
+  openPopup = pop; openMenuBtn = btn; openMenuName = name;
+}
+
+function initMenus(){
+  $$('#menubar .menu-title').forEach(btn => {
+    const name = btn.id === 'apple-btn' ? 'apple' : btn.dataset.menu;
+    btn.addEventListener('click', (evt) => {
+      evt.stopPropagation();
+      if (openMenuName === name) closeMenu();
+      else openMenu(name, btn);
+    });
+    btn.addEventListener('mouseenter', () => {
+      if (openMenuName && openMenuName !== name) openMenu(name, btn);
+    });
+  });
+  document.addEventListener('mousedown', (evt) => {
+    if (openPopup && !openPopup.contains(evt.target) && !evt.target.closest('.menu-title')) closeMenu();
+  });
+  document.addEventListener('keydown', (evt) => {
+    if (evt.key === 'Escape'){ closeMenu(); closeSpotlight(); }
+  });
+}
+
+function hideAllWindows(){
+  for (const [app, w] of openWindows){ w.hidden = true; }
+  syncDockRunning();
+}
+function minimizeTopWindow(){
+  const wins = Array.from(document.querySelectorAll('.win')).filter(w => !w.hidden);
+  if (!wins.length) return;
+  wins.sort((a, b) => (parseInt(b.style.zIndex || 0, 10) - parseInt(a.style.zIndex || 0, 10)));
+  const w = wins[0];
+  w.classList.add('minimizing');
+  setTimeout(() => { w.hidden = true; w.classList.remove('minimizing'); syncDockRunning(); }, 280);
+}
+
+/* ================= Clock ================= */
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function updateClock(){
+  const d = new Date();
+  const h = d.getHours();
+  const h12 = h % 12 || 12;
+  const min = String(d.getMinutes()).padStart(2, '0');
+  $('#clock').textContent = `${DAYS[d.getDay()]} ${h12}:${min} ${h >= 12 ? 'PM' : 'AM'}`;
+}
+
+/* ================= Spotlight ================= */
+const SPOT_ITEMS = [
+  { name: 'Wikipedia', kind: 'Safari — Search the web', icon: 'safari', app: 'safari', args: { query: 'Wikipedia' } },
+  { name: 'Macintosh HD', kind: 'Computer', icon: 'hdd', app: 'finder', args: { folder: 'root' } },
+  { name: 'Applications', kind: 'Folder', icon: 'apps', app: 'finder', args: { folder: 'apps' } },
+  { name: 'Documents', kind: 'Folder', icon: 'docs', app: 'finder', args: { folder: 'docs' } },
+  { name: 'Desktop', kind: 'Folder', icon: 'desktop', app: 'finder', args: { folder: 'desktop' } },
+  { name: 'Finder', kind: 'Application', icon: 'finder', app: 'finder', args: {} },
+  { name: 'Safari', kind: 'Application', icon: 'safari', app: 'safari', args: {} },
+  { name: 'Mail', kind: 'Application', icon: 'mail', app: 'mail', args: {} },
+  { name: 'iCal', kind: 'Application', icon: 'ical', app: 'ical', args: {} },
+  { name: 'iTunes', kind: 'Application', icon: 'itunes', app: 'itunes', args: {} },
+  { name: 'System Preferences', kind: 'Application', icon: 'prefs', app: 'prefs', args: {} },
+  { name: 'TextEdit', kind: 'Application', icon: 'textedit', app: 'textedit', args: {} },
+  { name: 'Read Me.rtf', kind: 'Document', icon: 'page', app: 'textedit', args: {} },
+  { name: 'Photo 01.jpg', kind: 'Image', icon: 'preview', app: 'preview', args: {} },
+  { name: 'Contacts', kind: 'Document', icon: 'addressbook', app: 'addressbook', args: {} },
+];
+let spotSel = 0;
+let spotResults = [];
+
+function renderSpotlight(q){
+  const box = $('#spotlight-results');
+  const query = q.trim().toLowerCase();
+  spotResults = query ? SPOT_ITEMS.filter(it => it.name.toLowerCase().includes(query)) : SPOT_ITEMS.slice(0, 8);
+  if (!spotResults.length){
+    box.innerHTML = '<div class="sp-row" style="color:rgba(0,0,0,.5)"><span class="sp-name">No results</span></div>';
+    return;
+  }
+  if (spotSel >= spotResults.length) spotSel = 0;
+  box.innerHTML = spotResults.map((it, i) =>
+    `<div class="sp-row${i === spotSel ? ' sel' : ''}" data-i="${i}"><span class="sp-icon">${ICONS[it.icon] || ICONS.page}</span><span class="sp-name">${it.name}</span><span class="sp-kind">${it.kind}</span></div>`
+  ).join('');
+  $$('.sp-row', box).forEach(row => {
+    row.addEventListener('mousedown', (evt) => { evt.preventDefault(); activateSpot(parseInt(row.dataset.i, 10)); });
+  });
+}
+function activateSpot(i){
+  const it = spotResults[i];
+  if (!it) return;
+  closeSpotlight();
+  openApp(it.app, Object.assign({}, it.args));
+}
+function openSpotlight(prefill){
+  $('#spotlight').classList.add('open');
+  $('#spotlight-backdrop').classList.add('open');
+  const inp = $('#spotlight-input');
+  inp.value = prefill || '';
+  spotSel = 0;
+  renderSpotlight(inp.value);
+  inp.focus();
+  inp.select();
+}
+function closeSpotlight(){
+  $('#spotlight').classList.remove('open');
+  $('#spotlight-backdrop').classList.remove('open');
+}
+function initSpotlight(){
+  const inp = $('#spotlight-input');
+  $('#spotlight-btn').addEventListener('click', (evt) => {
+    evt.stopPropagation();
+    if ($('#spotlight').classList.contains('open')) closeSpotlight();
+    else openSpotlight('Wikipedia');
+  });
+  $('#spotlight-backdrop').addEventListener('mousedown', closeSpotlight);
+  inp.addEventListener('input', () => { spotSel = 0; renderSpotlight(inp.value); });
+  inp.addEventListener('keydown', (evt) => {
+    if (evt.key === 'ArrowDown'){ evt.preventDefault(); spotSel = Math.min(spotSel + 1, Math.max(0, spotResults.length - 1)); renderSpotlight(inp.value); }
+    else if (evt.key === 'ArrowUp'){ evt.preventDefault(); spotSel = Math.max(spotSel - 1, 0); renderSpotlight(inp.value); }
+    else if (evt.key === 'Enter'){ evt.preventDefault(); activateSpot(spotSel); }
+  });
+}
+
+/* ================= Window manager ================= */
+const winLayer = $('#windows');
+
+function raiseWin(win){
+  for (const w of winLayer.querySelectorAll('.win')) w.classList.add('inactive');
+  win.classList.remove('inactive');
+  win.style.zIndex = ++windowTopZ;
+}
+
+function closeWindow(win){
+  const app = win.dataset.app;
+  openWindows.delete(app);
+  win.remove();
+  syncDockRunning();
+}
+
+function zoomWin(win){
+  if (win._rest){
+    Object.assign(win.style, win._rest);
+    win._rest = null;
+    return;
+  }
+  const r = win.getBoundingClientRect();
+  win._rest = { left: win.style.left, top: win.style.top, width: win.style.width, height: win.style.height };
+  win.style.left = '8px';
+  win.style.top = '26px';
+  win.style.width = (window.innerWidth - 16) + 'px';
+  win.style.height = Math.max(200, window.innerHeight - 26 - 96) + 'px';
+}
+
+function minimizeWin(win){
+  win.classList.add('minimizing');
+  setTimeout(() => {
+    win.hidden = true;
+    win.classList.remove('minimizing');
+    syncDockRunning();
+  }, 270);
+}
+
+function makeDraggable(win){
+  const bar = win.querySelector('.win-titlebar');
+  bar.addEventListener('pointerdown', (evt) => {
+    if (evt.target.closest('.tl') || evt.button > 0) return;
+    raiseWin(win);
+    const r = win.getBoundingClientRect();
+    const ox = evt.clientX - r.left, oy = evt.clientY - r.top;
+    bar.setPointerCapture(evt.pointerId);
+    const move = (e) => {
+      const left = Math.max(60 - r.width, Math.min(e.clientX - ox, window.innerWidth - 60));
+      const top = Math.max(22, Math.min(e.clientY - oy, window.innerHeight - 34));
+      win.style.left = left + 'px';
+      win.style.top = top + 'px';
+    };
+    const up = () => {
+      bar.removeEventListener('pointermove', move);
+      bar.removeEventListener('pointerup', up);
+    };
+    bar.addEventListener('pointermove', move);
+    bar.addEventListener('pointerup', up);
+  });
+  bar.addEventListener('dblclick', (evt) => { if (!evt.target.closest('.tl')) zoomWin(win); });
+}
+
+function createWin(appId, title, w, h){
+  const win = el('div', 'win opening');
+  win.dataset.app = appId;
+  win.setAttribute('role', 'dialog');
+  win.setAttribute('aria-label', title);
+
+  const ww = Math.max(280, Math.min(w, window.innerWidth - 16));
+  const hh = Math.max(200, Math.min(h, window.innerHeight - 22 - 100));
+  const n = openWindows.size;
+  const left = Math.max(8, Math.min((window.innerWidth - ww) / 2 + (n - 1) * 26, window.innerWidth - ww - 8));
+  const top = Math.max(30, Math.min(22 + (window.innerHeight - 22 - 100 - hh) / 2 + (n - 1) * 22, window.innerHeight - hh - 88));
+  win.style.cssText = `left:${left}px;top:${top}px;width:${ww}px;height:${hh}px;z-index:${++windowTopZ}`;
+
+  win.innerHTML =
+    `<div class="win-titlebar"><div class="traffic">` +
+      `<button type="button" class="tl close" aria-label="Close"><span>×</span></button>` +
+      `<button type="button" class="tl min" aria-label="Minimize"><span>−</span></button>` +
+      `<button type="button" class="tl zoom" aria-label="Zoom"><span>+</span></button>` +
+    `</div><div class="wt"></div></div>` +
+    `<div class="win-body"></div>`;
+  win.querySelector('.wt').textContent = title;
+
+  win.querySelector('.tl.close').addEventListener('click', (evt) => { evt.stopPropagation(); closeWindow(win); });
+  win.querySelector('.tl.min').addEventListener('click', (evt) => { evt.stopPropagation(); minimizeWin(win); });
+  win.querySelector('.tl.zoom').addEventListener('click', (evt) => { evt.stopPropagation(); zoomWin(win); });
+  win.addEventListener('mousedown', () => raiseWin(win));
+  makeDraggable(win);
+
+  winLayer.appendChild(win);
+  openWindows.set(appId, win);
+  setTimeout(() => win.classList.remove('opening'), 200);
+  raiseWin(win);
+  syncDockRunning();
+  return win;
+}
+
+function setWinTitle(win, title){
+  win.querySelector('.wt').textContent = title;
+  win.setAttribute('aria-label', title);
+}
+
+function bounceDock(dockId){
+  const entry = dockButtons.find(b => b.d.id === dockId);
+  if (!entry) return;
+  entry.btn.classList.remove('bounce');
+  void entry.btn.offsetWidth;
+  entry.btn.classList.add('bounce');
+  setTimeout(() => entry.btn.classList.remove('bounce'), 1300);
+}
+
+function openApp(appId, opts = {}){
+  const app = APPS[appId];
+  if (!app) return;
+  let win = openWindows.get(appId);
+  if (win){
+    win.hidden = false;
+    raiseWin(win);
+    if (app.update) app.update(win, opts);
+    bounceDock(opts.dockId || appId);
+    syncDockRunning();
+    return;
+  }
+  win = createWin(appId, app.title, app.w, app.h);
+  win.querySelector('.win-body').appendChild(app.body(opts));
+  if (app.update) app.update(win, opts);
+  bounceDock(opts.dockId || appId);
+  syncDockRunning();
+}
+
+/* ================= Applications ================= */
+const APPS = {};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---- Finder ---- */
+const APP_GRID = DOCK.filter(d => d.app && !d.folder && d.id !== 'finder' && d.id !== 'trash')
+  .map(d => ({ name: d.name, icon: d.id, app: d.app, dockId: d.id }));
+
+const FINDER_FOLDERS = {
+  root: { title: 'Macintosh HD', items: [
+    { name: 'Applications', icon: 'apps', folder: 'apps' },
+    { name: 'Library', icon: 'folder' },
+    { name: 'System', icon: 'folder' },
+    { name: 'Users', icon: 'folder', folder: 'home' },
+  ]},
+  apps: { title: 'Applications', items: APP_GRID },
+  docs: { title: 'Documents', items: [
+    { name: 'Read Me.rtf', icon: 'page', app: 'textedit' },
+    { name: 'Photo 01.jpg', icon: 'preview', app: 'preview' },
+    { name: 'Contacts', icon: 'book', app: 'addressbook' },
+  ]},
+  home: { title: 'lemon', items: [
+    { name: 'Desktop', icon: 'desktop', folder: 'desktop' },
+    { name: 'Documents', icon: 'docs', folder: 'docs' },
+    { name: 'Applications', icon: 'apps', folder: 'apps' },
+    { name: 'Read Me.rtf', icon: 'page', app: 'textedit' },
+  ]},
+  desktop: { title: 'Desktop', items: [
+    { name: 'Macintosh HD', icon: 'hdd', folder: 'root' },
+    { name: 'Documents', icon: 'docs', folder: 'docs' },
+    { name: 'Read Me.rtf', icon: 'page', app: 'textedit' },
+  ]},
+};
+
+function finderShow(win, folderKey){
+  const def = FINDER_FOLDERS[folderKey] ? FINDER_FOLDERS[folderKey] : FINDER_FOLDERS.root;
+  const main = win.querySelector('.finder-main');
+  main.innerHTML = '';
+  for (const it of def.items){
+    const box = el('div', 'finder-icon');
+    box.innerHTML = `${ICONS[it.icon] || ICONS.page}<span class="nm"></span>`;
+    box.querySelector('.nm').textContent = it.name;
+    box.addEventListener('click', (evt) => {
+      evt.stopPropagation();
+      main.querySelectorAll('.finder-icon.sel').forEach(x => x.classList.remove('sel'));
+      box.classList.add('sel');
+    });
+    box.addEventListener('dblclick', () => {
+      if (it.folder) finderShow(win, it.folder);
+      else if (it.app) openApp(it.app, { dockId: it.dockId });
+    });
+    main.appendChild(box);
+  }
+  win._folder = FINDER_FOLDERS[folderKey] ? folderKey : 'root';
+  setWinTitle(win, def.title);
+  win.querySelector('.finder-status').textContent = `${def.items.length} items, 128.4 GB available`;
+  win.querySelectorAll('.finder-side .sitem').forEach(s => s.classList.toggle('sel', s.dataset.folder === win._folder));
+}
+
+function renderFinderBody(){
+  const wrap = el('div');
+  wrap.style.cssText = 'display:flex;flex-direction:column;height:100%;';
+  const finder = el('div', 'finder');
+  finder.style.cssText = 'flex:1 1 auto;height:auto;min-height:0;';
+  const side = el('div', 'finder-side');
+  const sideItems = [
+    { head: 'DEVICES' },
+    { name: 'Macintosh HD', folder: 'root' },
+    { head: 'PLACES' },
+    { name: 'Desktop', folder: 'desktop' },
+    { name: 'lemon', folder: 'home' },
+    { name: 'Applications', folder: 'apps' },
+    { name: 'Documents', folder: 'docs' },
+  ];
+  for (const s of sideItems){
+    if (s.head){ side.appendChild(el('h4', '', s.head)); continue; }
+    const item = el('div', 'sitem');
+    item.dataset.folder = s.folder;
+    item.textContent = s.name;
+    item.addEventListener('click', () => {
+      const win = item.closest('.win');
+      if (win) finderShow(win, s.folder);
+    });
+    side.appendChild(item);
+  }
+  const main = el('div', 'finder-main');
+  main.addEventListener('click', () => main.querySelectorAll('.finder-icon.sel').forEach(x => x.classList.remove('sel')));
+  finder.append(side, main);
+  const status = el('div', 'finder-status');
+  wrap.append(finder, status);
+  return wrap;
+}
+
+/* ---- Safari ---- */
+function safariShow(win, query){
+  const page = win.querySelector('.safari-page');
+  const url = win.querySelector('.safari-url');
+  if (!page) return;
+  page.innerHTML = '';
+  const q = (query || '').trim();
+  if (!q){
+    url.textContent = '';
+    page.innerHTML = '<h1 style="border:none;text-align:center;margin-top:60px">Safari</h1>' +
+      '<p style="text-align:center;color:#555">Type a search term or a web address above to get started.</p>';
+    return;
+  }
+  if (q.toLowerCase() === 'wikipedia'){
+    url.textContent = 'http://en.wikipedia.org/wiki/Wikipedia';
+    page.innerHTML =
+      '<h1>Wikipedia</h1><div class="sub">From Wikipedia, the free encyclopedia</div>' +
+      '<p><b>Wikipedia</b> is a free, multilingual encyclopedia project supported by the non-profit Wikimedia Foundation. Its name is a portmanteau of <i>wiki</i> and <i>encyclopedia</i>.</p>' +
+      '<p>Wikipedia was launched on January 15, 2001, by Jimmy Wales and Larry Sanger. It is written collaboratively by volunteers around the world, and nearly all of its articles can be edited by anyone with access to the site.</p>' +
+      '<h2>History</h2>' +
+      '<p>The project began as an English-language edition and quickly grew into more than 250 language editions. Articles are licensed under the Creative Commons Attribution-ShareAlike License.</p>' +
+      '<h2>See also</h2>' +
+      '<p><a href="#">Wikimedia Foundation</a> · <a href="#">MediaWiki</a> · <a href="#">Wiki</a></p>';
+  } else {
+    url.textContent = 'http://www.google.com/search?q=' + encodeURIComponent(q);
+    page.innerHTML = '';
+    const h1 = document.createElement('h1');
+    h1.textContent = q;
+    page.appendChild(h1);
+    const sub = document.createElement('div');
+    sub.className = 'sub';
+    sub.style.marginBottom = '14px';
+    sub.textContent = 'Showing results for ' + q + ' — this is a visual recreation, so results link to nothing.';
+    page.appendChild(sub);
+    for (let i = 0; i < 4; i++){
+      const res = document.createElement('div');
+      res.style.margin = '0 0 16px';
+      const a = document.createElement('a');
+      a.href = '#';
+      a.style.fontSize = '17px';
+      a.textContent = `${q} — result ${i + 1}`;
+      const p = document.createElement('p');
+      p.style.cssText = 'margin:2px 0;color:#333';
+      p.textContent = 'A short snippet of sample text describing this result. Sample content only.';
+      res.append(a, document.createElement('br'), p);
+      page.appendChild(res);
+    }
+  }
+}
+function renderSafariBody(){
+  const wrap = el('div');
+  wrap.style.cssText = 'display:flex;flex-direction:column;height:100%;';
+  const top = el('div', 'safari-top');
+  top.innerHTML =
+    '<button type="button" class="safari-btn" disabled aria-label="Back">‹</button>' +
+    '<button type="button" class="safari-btn" disabled aria-label="Forward">›</button>' +
+    '<div class="safari-url"></div><div class="safari-search">Google</div>';
+  const page = el('div', 'safari-page');
+  page.style.cssText = 'flex:1 1 auto;min-height:0;';
+  page.addEventListener('click', (evt) => { if (evt.target.closest('a[href="#"]')) evt.preventDefault(); });
+  wrap.append(top, page);
+  return wrap;
+}
+
+/* ---- Mail ---- */
+const MAILBOXES = ['Inbox', 'Drafts', 'Sent', 'Trash', 'Junk'];
+const MAILS = [
+  { from: 'Apple', subj: 'This is a sample message', body: 'Welcome to Mail.\n\nThis message is sample content created for the visual recreation of the desktop; it is not a real email.' },
+  { from: 'Lemon', subj: 'Notes on the desktop', body: 'Things to try from the Dock:\n\n• Click the smiling Finder to browse files\n• Open Safari and search for Wikipedia\n• Press the Spotlight icon in the menu bar and type to search\n• Drag windows by their title bars' },
+  { from: 'Newsletter', subj: 'A short digest', body: 'Here is a short sample digest with nothing important inside.' },
+  { from: 'Calendar', subj: 'Reminder: sample event', body: 'This is a reminder about a sample event.' },
+];
+let mailSel = 0;
+function mailShow(win, idx){
+  const list = win.querySelector('.mail-list');
+  const read = win.querySelector('.mail-read');
+  list.innerHTML = '';
+  MAILS.forEach((m, i) => {
+    const item = el('div', 'mail-item' + (i === idx ? ' sel' : ''));
+    item.innerHTML = `<div class="from"></div><div class="subj"></div>`;
+    item.querySelector('.from').textContent = m.from;
+    item.querySelector('.subj').textContent = m.subj;
+    item.addEventListener('click', () => { mailSel = i; mailShow(win, i); });
+    list.appendChild(item);
+  });
+  const m = MAILS[idx] || MAILS[0];
+  read.innerHTML = '';
+  const hdr = el('div', 'hdr');
+  hdr.innerHTML = '<b></b><div>From: <span></span></div><div>To: Lemon &lt;lemon@example.com&gt;</div>';
+  hdr.querySelector('b').textContent = m.subj;
+  hdr.querySelector('span').textContent = m.from;
+  const body = el('div');
+  body.style.whiteSpace = 'pre-wrap';
+  body.textContent = m.body;
+  read.append(hdr, body);
+}
+function renderMailBody(){
+  const mail = el('div', 'mail');
+  const side = el('div', 'mail-side');
+  MAILBOXES.forEach((name, i) => {
+    const b = el('div', 'mbox' + (i === 0 ? ' sel' : ''));
+    b.textContent = name;
+    side.appendChild(b);
+  });
+  const list = el('div', 'mail-list');
+  const read = el('div', 'mail-read');
+  mail.append(side, list, read);
+  return mail;
+}
+
+/* ---- iCal ---- */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function renderIcalBody(){
+  const ical = el('div', 'ical');
+  const head = el('div', 'ical-head');
+  head.innerHTML = '<span>‹</span><b></b><span>›</span>';
+  const now = new Date();
+  head.querySelector('b').textContent = `${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+  const grid = el('div', 'ical-grid');
+  ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(d => {
+    const c = el('div', 'dow');
+    c.textContent = d;
+    grid.appendChild(c);
+  });
+  const first = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const prevDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+  const total = Math.ceil((first + daysInMonth) / 7) * 7;
+  for (let i = 0; i < total; i++){
+    const cell = el('div', 'day');
+    let n;
+    if (i < first){ n = prevDays - first + 1 + i; cell.classList.add('dim'); }
+    else if (i >= first + daysInMonth){ n = i - first - daysInMonth + 1; cell.classList.add('dim'); }
+    else {
+      n = i - first + 1;
+      if (n === now.getDate()) cell.classList.add('today');
+    }
+    cell.textContent = n;
+    if (i === first + now.getDate() - 1){
+      const ev = el('div', 'ev');
+      ev.textContent = 'Sample Event';
+      cell.appendChild(ev);
+    }
+    grid.appendChild(cell);
+  }
+  ical.append(head, grid);
+  return ical;
+}
+
+/* ---- TextEdit ---- */
+function renderTextEditBody(){
+  const te = el('div', 'te');
+  te.contentEditable = 'true';
+  te.spellcheck = false;
+  te.setAttribute('role', 'textbox');
+  te.setAttribute('aria-multiline', 'true');
+  te.setAttribute('aria-label', 'Read Me');
+  te.textContent =
+    'Read Me\n\n' +
+    'This window is an editable text area. Type here to change the document.\n\n' +
+    'The desktop behind it is a self-contained visual recreation: the wallpaper is drawn on a canvas, ' +
+    'the icons are inline vector graphics, and every window is plain HTML, CSS and JavaScript.\n\n' +
+    'Try the menus in the menu bar, drag this window by its title bar, or double-click the title bar to zoom it.';
+  setTimeout(() => {
+    te.focus();
+    const sel = window.getSelection();
+    if (sel){
+      const r = document.createRange();
+      r.selectNodeContents(te); r.collapse(true);
+      sel.removeAllRanges(); sel.addRange(r);
+    }
+  }, 0);
+  return te;
+}
+
+/* ---- System Preferences ---- */
+const PREF_PANES = [
+  ['Appearance', 'pfAppearance'], ['Dock', 'pfDock'], ['Security', 'pfSecurity'],
+  ['Displays', 'pfDisplays'], ['Sound', 'pfSound'], ['Network', 'pfNetwork'],
+  ['Keyboard', 'pfKeyboard'], ['Mouse', 'pfMouse'], ['Sharing', 'pfSharing'],
+  ['Accounts', 'pfUsers'], ['Date & Time', 'pfTime'],
+];
+function renderPrefsBody(){
+  const wrap = el('div', 'prefs');
+  for (const [name, icon] of PREF_PANES){
+    const p = el('div', 'pref');
+    p.innerHTML = `${ICONS[icon]}<span></span>`;
+    p.querySelector('span').textContent = name;
+    wrap.appendChild(p);
+  }
+  return wrap;
+}
+
+/* ---- About This Mac ---- */
+function renderAboutBody(){
+  const a = el('div', 'about');
+  a.innerHTML =
+    '<div class="logo"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 8.4 C11.4 7.6 10.2 7 9.1 7 C6.4 7 4 9.6 4 13.4 C4 18.2 7.6 23.8 10.4 23.8 C11.7 23.8 12 22.9 12 22.9 C12 22.9 12.3 23.8 13.6 23.8 C16.4 23.8 20 18.2 20 13.4 C20 9.6 17.6 7 14.9 7 C13.8 7 12.6 7.6 12 8.4 Z M12.7 5.4 C12.9 3.2 14.8 1.4 17.2 1.2 C17.2 3.5 15.4 5.5 12.7 5.4 Z"/></svg></div>' +
+    '<h2>Mac OS X</h2><div class="ver">Version 10.6.8</div><hr>' +
+    '<div class="row"><span>Processor</span><span>2.4 GHz Intel Core 2 Duo</span></div>' +
+    '<div class="row"><span>Memory</span><span>4 GB 1067 MHz DDR3</span></div>' +
+    '<div class="row"><span>Startup Disk</span><span>Macintosh HD</span></div><hr>' +
+    '<div class="note">This is a fan-made visual recreation in HTML and CSS, not a real operating system. ' +
+    'Hardware details above are sample text.</div>' +
+    '<button type="button">More Info…</button>';
+  return a;
+}
+
+/* ---- Trash ---- */
+function renderTrashBody(){
+  const t = el('div', 'trash-view');
+  t.innerHTML = ICONS.trash + '<div>Trash is Empty</div>';
+  return t;
+}
+
+/* ---- Dashboard ---- */
+function renderDashboardBody(){
+  const wrap = el('div');
+  wrap.style.cssText = 'height:100%;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;align-content:start;background:rgba(18,24,36,.55);overflow:auto;';
+  const card = (title) => {
+    const c = el('div');
+    c.style.cssText = 'background:rgba(250,250,250,.92);border-radius:10px;padding:14px 16px;box-shadow:0 6px 16px rgba(0,0,0,.35);min-height:118px;';
+    const h = el('div');
+    h.style.cssText = 'font-size:11px;font-weight:bold;color:#777;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;';
+    h.textContent = title;
+    c.appendChild(h);
+    return c;
+  };
+  // Clock widget
+  const clockCard = card('Clock');
+  const big = el('div');
+  big.style.cssText = 'font-size:42px;font-weight:300;letter-spacing:1px;color:#222;text-align:center;margin-top:8px;';
+  clockCard.appendChild(big);
+  const tick = () => {
+    if (!document.body.contains(big)){ clearInterval(timer); return; }
+    const d = new Date();
+    big.textContent = `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`;
+  };
+  const timer = setInterval(tick, 1000);
+  tick();
+  // Calendar widget
+  const now = new Date();
+  const calCard = card(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][now.getDay()]);
+  const dayNum = el('div');
+  dayNum.style.cssText = 'font-size:48px;font-weight:300;color:#c62f26;text-align:center;line-height:1.1;';
+  dayNum.textContent = now.getDate();
+  const mon = el('div');
+  mon.style.cssText = 'text-align:center;color:#555;font-size:13px;';
+  mon.textContent = MONTHS[now.getMonth()] + ' ' + now.getFullYear();
+  calCard.append(dayNum, mon);
+  // Notes widget
+  const noteCard = card('Notes');
+  const note = el('div');
+  note.style.cssText = 'font-size:13px;line-height:1.55;color:#333;';
+  note.textContent = 'Sample note: click widgets for details. This Dashboard is part of the visual recreation.';
+  noteCard.appendChild(note);
+  wrap.append(clockCard, calCard, noteCard);
+  return wrap;
+}
+
+/* ---- Generic app window for apps without a custom view ---- */
+function renderStub(name, iconKey, note){
+  const w = el('div');
+  w.style.cssText = 'height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:linear-gradient(#fdfdfd,#e9e9e9);color:#555;padding:20px;text-align:center;';
+  const holder = el('div');
+  holder.innerHTML = ICONS[iconKey] || ICONS.page;
+  if (holder.firstElementChild){
+    holder.firstElementChild.setAttribute('width', '96');
+    holder.firstElementChild.setAttribute('height', '96');
+  }
+  const t = el('div');
+  t.style.cssText = 'font-size:15px;color:#333;';
+  t.textContent = name;
+  const d = el('div');
+  d.style.cssText = 'max-width:320px;font-size:12px;line-height:1.55;';
+  d.textContent = note;
+  w.append(holder, t, d);
+  return w;
+}
+
+/* ================= App registry ================= */
+APPS.finder = {
+  title: 'Macintosh HD', w: 680, h: 430,
+  body: renderFinderBody,
+  update: (win, opts) => finderShow(win, opts && opts.folder ? opts.folder : (win._folder || 'root')),
+};
+APPS.safari = {
+  title: 'Safari', w: 760, h: 500,
+  body: renderSafariBody,
+  update: (win, opts) => {
+    if (opts && opts.query) win._query = opts.query;
+    safariShow(win, win._query || '');
+  },
+};
+APPS.mail = {
+  title: 'Inbox — Mail', w: 820, h: 480,
+  body: renderMailBody,
+  update: (win) => mailShow(win, mailSel),
+};
+APPS.ical = { title: 'iCal', w: 720, h: 520, body: renderIcalBody };
+APPS.textedit = { title: 'Read Me.rtf', w: 560, h: 420, body: renderTextEditBody };
+APPS.prefs = { title: 'System Preferences', w: 560, h: 400, body: renderPrefsBody };
+APPS.about = { title: 'About This Mac', w: 360, h: 380, body: renderAboutBody };
+APPS.trash = { title: 'Trash', w: 360, h: 260, body: renderTrashBody };
+APPS.dashboard = { title: 'Dashboard', w: 720, h: 420, body: renderDashboardBody };
+APPS.addressbook = { title: 'Address Book', w: 520, h: 360, body: () => renderStub('Address Book', 'addressbook', 'A visual recreation window. Contacts are not stored.') };
+APPS.itunes = { title: 'iTunes', w: 640, h: 400, body: () => renderStub('iTunes', 'itunes', 'A visual recreation window. No music is played or stored.') };
+APPS.iphoto = { title: 'iPhoto', w: 640, h: 420, body: () => renderStub('iPhoto', 'iphoto', 'A visual recreation window. No photo library is loaded.') };
+APPS.quicktime = { title: 'QuickTime Player', w: 520, h: 320, body: () => renderStub('QuickTime Player', 'quicktime', 'A visual recreation window. No media is opened.') };
+APPS.ichat = { title: 'iChat', w: 480, h: 340, body: () => renderStub('iChat', 'ichat', 'A visual recreation window. No accounts are signed in.') };
+APPS.preview = { title: 'Photo 01.jpg', w: 520, h: 420, body: () => renderStub('Preview', 'preview', 'A visual recreation window. No image file is loaded.') };
+
+/* ================= Shutdown / restart / sleep ================= */
+const overlay = $('#overlay');
+let overlayMode = null;
+let overlayTimers = [];
+
+function clearOverlayTimers(){
+  overlayTimers.forEach(clearTimeout);
+  overlayTimers = [];
+}
+function showOverlay(msg, mode){
+  clearOverlayTimers();
+  overlayMode = mode || null;
+  overlay.querySelector('.spin').style.display = '';
+  $('#overlay-msg').textContent = msg || '';
+  overlay.classList.add('open');
+}
+function hideOverlay(){
+  clearOverlayTimers();
+  overlayMode = null;
+  overlay.classList.remove('open');
+}
+function sleepScreen(){
+  showOverlay('', 'sleep');
+}
+function restartOrShut(confirmMsg, progressMsg, after){
+  if (!window.confirm(confirmMsg)) return;
+  showOverlay(progressMsg, after ? 'restart' : 'shutdown');
+  overlayTimers.push(setTimeout(() => {
+    if (after){
+      hideOverlay();
+      after();
+    } else {
+      overlayMode = 'poweroff';
+      overlay.querySelector('.spin').style.display = 'none';
+      $('#overlay-msg').textContent = 'Click anywhere to start up';
+    }
+  }, 1800));
+}
+function openAbout(){
+  openApp('about');
+}
+
+/* ================= Keyboard shortcuts ================= */
+function initShortcuts(){
+  document.addEventListener('keydown', (evt) => {
+    const mod = evt.metaKey || evt.ctrlKey;
+    if (!mod) return;
+    const k = (evt.key || '').toLowerCase();
+    if (evt.code === 'Space' || evt.key === ' '){
+      evt.preventDefault();
+      if ($('#spotlight').classList.contains('open')) closeSpotlight();
+      else openSpotlight('Wikipedia');
+    } else if (k === 'w'){
+      evt.preventDefault();
+      hideAllWindows();
+    } else if (k === 'm'){
+      evt.preventDefault();
+      minimizeTopWindow();
+    }
+  });
+}
+
+/* Keep windows inside the viewport when it shrinks (phone rotation, narrow window). */
+function clampWindows(){
+  const vw = window.innerWidth;
+  const maxW = Math.max(280, vw - 16);
+  openWindows.forEach((win) => {
+    if (win.hidden) return;
+    const r = win.getBoundingClientRect();
+    const w2 = Math.min(r.width, maxW);
+    if (r.width > maxW) win.style.width = w2 + 'px';
+    const left = Math.max(8, Math.min(r.left, Math.max(8, vw - w2 - 8)));
+    win.style.left = Math.round(left) + 'px';
+  });
+}
+
+/* ================= Boot ================= */
+function init(){
+  drawWallpaper();
+  buildDock();
+  initDockMagnify();
+  initMenus();
+  initSpotlight();
+  initShortcuts();
+  updateClock();
+  setInterval(updateClock, 1000);
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { drawWallpaper(); clampWindows(); }, 80);
+  });
+  overlay.addEventListener('click', () => {
+    if (overlayMode === 'sleep') hideOverlay();
+    else if (overlayMode === 'poweroff') location.reload();
+  });
+  syncDockRunning();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+</script>
+</body>
+</html>
