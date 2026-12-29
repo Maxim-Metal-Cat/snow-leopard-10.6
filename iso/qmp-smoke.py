@@ -189,7 +189,7 @@ def main():
     if apple is None:
         apple = img
 
-    # 4. Ctrl+Space — Spotlight
+    # 4. Ctrl+Space — Spotlight (в самой странице)
     key(q, "ctrl", True)
     time.sleep(0.05)
     key(q, "spc", True)
@@ -199,7 +199,66 @@ def main():
     time.sleep(1.0)
     _, _, spot = shot(q, outdir, "4-spotlight")
     d_spot = diff_px(apple, spot)
-    print("Ctrl+Space (Spotlight): изменилось пикселей %d" % d_spot)
+    print("Ctrl+Space через input-send-event: изменилось пикселей %d" % d_spot)
+
+    # 4b. Если не сработало — тот же Ctrl+Space через QMP send-key
+    prev = spot
+    if d_spot < 20000:
+        q.cmd("send-key", keys=["ctrl", "spc"], **{"hold-time": 100})
+        time.sleep(1.0)
+        _, _, spot2 = shot(q, outdir, "4-spotlight-send-key")
+        d_spot2 = diff_px(apple, spot2)
+        print("Ctrl+Space через send-key: изменилось пикселей %d" % d_spot2)
+        prev = spot2
+        if d_spot2 >= 20000:
+            d_spot = d_spot2
+
+    ok_space = d_spot >= 20000
+
+    # 5. Диагностика клавиатуры мимо Chromium: Alt+Tab показывает
+    # переключатель окон openbox, если клавиши до X доходят вообще.
+    d_alt_tab = 0
+    if not ok_space:
+        key(q, "alt", True)
+        time.sleep(0.05)
+        key(q, "tab", True)
+        time.sleep(0.1)
+        key(q, "tab", False)
+        time.sleep(0.5)
+        _, _, alt = shot(q, outdir, "5-alt-tab")
+        key(q, "alt", False)
+        d_alt_tab = diff_px(prev, alt)
+        print("Alt+Tab (переключатель openbox): изменилось пикселей %d" % d_alt_tab)
+
+    # 6. Самая нижняя проверка: Ctrl+Alt+F1 переключает виртуальный терминал
+    # (это делает сам X через ядро). Если экран не изменился — клавиши не
+    # доходят даже до ядра.
+    d_vt = 0
+    if not ok_space:
+        key(q, "ctrl", True)
+        key(q, "alt", True)
+        time.sleep(0.05)
+        key(q, "f1", True)
+        time.sleep(0.1)
+        key(q, "f1", False)
+        key(q, "alt", False)
+        key(q, "ctrl", False)
+        time.sleep(1.5)
+        _, _, vt1 = shot(q, outdir, "6-vt1-after-ctrl-alt-f1")
+        d_vt = diff_px(prev, vt1)
+        print("Ctrl+Alt+F1 (переключение терминала ядром): изменилось пикселей %d" % d_vt)
+        # вернуться на vt7
+        key(q, "ctrl", True)
+        key(q, "alt", True)
+        time.sleep(0.05)
+        key(q, "f7", True)
+        time.sleep(0.1)
+        key(q, "f7", False)
+        key(q, "alt", False)
+        key(q, "ctrl", False)
+        time.sleep(2.0)
+        _, _, vt7 = shot(q, outdir, "7-vt7-back")
+        print("Возврат на vt7: изменилось пикселей %d" % diff_px(vt1, vt7))
 
     ok = True
     if d_move < 40:
@@ -208,8 +267,14 @@ def main():
     if not ok_apple:
         print("ОШИБКА: меню Apple не открылось — клик не работает")
         ok = False
-    if d_spot < 20000:
+    if not ok_space:
         print("ОШИБКА: Spotlight не открылся — клавиатура не работает")
+        if d_vt >= 5000:
+            print("  (Ctrl+Alt+F1 сработал: клавиши доходят до ядра и X, но не до страницы)")
+        elif d_alt_tab >= 100:
+            print("  (Alt+Tab сработал: клавиши до X доходят, но не до окна Chromium)")
+        else:
+            print("  (ни Alt+Tab, ни Ctrl+Alt+F1: клавиши не доходят до ядра)")
         ok = False
     print("SMOKE INPUT: " + ("OK — мышь, клик и клавиатура работают" if ok else "FAILED"))
     sys.exit(0 if ok else 1)

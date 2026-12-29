@@ -62,13 +62,30 @@ done
 say "screen $SIZE"
 say "input: $(ls /dev/input 2>/dev/null | tr '\n' ' ')"
 grep -E '^(N|H):' /proc/bus/input/devices 2>/dev/null | head -12 | while read -r l; do say "$l"; done
-grep -iE 'libinput|evdev|input device|Added device' /var/log/snow-xorg.log 2>/dev/null | head -12 | while read -r l; do say "xorg: $l"; done
+sleep 3
+grep -iE 'libinput|evdev|input device|Added device|udev as|keyboard|mouse|\(EE\)|\(WW\)' /var/log/snow-xorg.log 2>/dev/null | head -60 | while read -r l; do say "xorg: $l"; done
+if command -v xinput >/dev/null 2>&1; then
+  xinput --list --short 2>&1 | head -20 | while read -r l; do say "xinput: $l"; done
+fi
 
 if command -v openbox >/dev/null 2>&1; then
   openbox 2>/tmp/openbox.err &
   sleep 1
   say "openbox started"
 fi
+
+# Диагностика окна и фокуса, когда Chromium уже на экране (~20 с после старта).
+(
+  sleep 20
+  if command -v xprop >/dev/null 2>&1; then
+    xprop -root _NET_SUPPORTING_WM_CHECK _NET_ACTIVE_WINDOW 2>&1 | head -6 | while read -r l; do say "xprop: $l"; done
+  fi
+  if command -v xwininfo >/dev/null 2>&1; then
+    xwininfo -root -tree 2>&1 | head -20 | while read -r l; do say "xwininfo: $l"; done
+  fi
+  if pidof openbox >/dev/null 2>&1; then say "openbox alive"; else say "openbox NOT running"; fi
+  head -8 /tmp/openbox.err 2>/dev/null | while read -r l; do say "openbox-err: $l"; done
+) &
 
 while true; do
   say "starting chromium"
