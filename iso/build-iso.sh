@@ -86,7 +86,7 @@ cp "$KERNEL" "$ISODIR/boot/vmlinuz"
 
 # --- 3. файлы нашего дистрибутива в rootfs --------------------------------
 install -m 0755 "$HERE/snow-init" "$ROOTFS/sbin/snow-init"
-install -m 0644 "$HERE/xorg.conf" "$ROOTFS/etc/X11/xorg.conf"
+install -D -m 0644 "$HERE/xorg.conf" "$ROOTFS/etc/X11/xorg.conf"
 install -D -m 0644 "$PROJECT_DIR/index.html" "$ROOTFS/opt/snowleopard/index.html"
 
 # чистим лишнее: ядро/initramfs уже вынесены, кэш apk не нужен
