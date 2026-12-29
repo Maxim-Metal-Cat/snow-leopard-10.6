@@ -3,13 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mac OS X 10.6 Snow Leopard — Desktop</title>
+<title>Mac OS X 10.3 Panther — Desktop</title>
 <style>
 :root{
   --menubar-h: 22px;
   --font: "Lucida Grande", "Lucida Sans Unicode", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --accent-1: #4a91ea;
   --accent-2: #2568d0;
+  --bm-light: #e6e6e6;
+  --bm-mid: #bdbdbd;
+  --bm-dark: #8a8a8a;
+  --pinstripe: rgba(255,255,255,.55);
 }
 *{ box-sizing: border-box; }
 html, body{ height:100%; margin:0; overflow:hidden; }
@@ -44,13 +48,18 @@ button{ font-family: inherit; }
   font-size: 13px;
   line-height: var(--menubar-h);
   background: linear-gradient(to bottom,
-    rgba(250,250,250,.78) 0%,
-    rgba(232,232,232,.62) 45%,
-    rgba(214,214,214,.55) 50%,
-    rgba(240,240,240,.68) 100%);
-  -webkit-backdrop-filter: blur(18px) saturate(1.7);
-  backdrop-filter: blur(18px) saturate(1.7);
-  box-shadow: 0 1px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.65);
+    rgba(235,235,235,.92) 0%,
+    rgba(210,210,210,.95) 45%,
+    rgba(185,185,185,.9) 50%,
+    rgba(205,205,205,.95) 100%);
+  background-image:
+    linear-gradient(to bottom,
+      rgba(255,255,255,.12) 0%, rgba(255,255,255,0) 40%,
+      rgba(0,0,0,.06) 50%, rgba(0,0,0,.12) 100%),
+    repeating-linear-gradient(90deg, var(--pinstripe) 0, var(--pinstripe) 1px, transparent 1px, transparent 4px);
+  background-blend-mode: overlay, normal;
+  box-shadow: 0 1px 0 rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.75);
+  border-bottom: 1px solid rgba(0,0,0,.35);
 }
 .menu-title{
   display:flex; align-items:center;
@@ -101,11 +110,9 @@ button{ font-family: inherit; }
   min-width: 190px;
   padding: 4px 0;
   border-radius: 6px;
-  background: rgba(247,247,247,.93);
-  -webkit-backdrop-filter: blur(22px) saturate(1.8);
-  backdrop-filter: blur(22px) saturate(1.8);
-  border: 1px solid rgba(0,0,0,.32);
-  box-shadow: 0 12px 30px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.9);
+  background: linear-gradient(to bottom, rgba(247,247,247,.97) 0%, rgba(225,225,225,.97) 100%);
+  border: 1px solid rgba(0,0,0,.35);
+  box-shadow: 0 12px 30px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.9);
   font-size: 13px;
   color:#111;
 }
@@ -144,26 +151,26 @@ button{ font-family: inherit; }
   pointer-events: auto;
   position: relative;
   display:flex; align-items:flex-end; justify-content:center;
-  padding: 7px 14px 24px;
+  padding: 7px 14px 26px;
   max-width: calc(100vw - 12px);
   border-radius: 18px;
   background: linear-gradient(to bottom,
-    rgba(255,255,255,.46) 0%,
-    rgba(235,238,244,.26) 48%,
-    rgba(210,214,222,.20) 62%,
-    rgba(255,255,255,.38) 100%);
-  border: 1px solid rgba(255,255,255,.55);
-  border-bottom-color: rgba(255,255,255,.28);
-  box-shadow: 0 8px 22px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.22);
-  -webkit-backdrop-filter: blur(14px) saturate(1.5);
-  backdrop-filter: blur(14px) saturate(1.5);
+    rgba(255,255,255,.55) 0%,
+    rgba(235,238,244,.35) 45%,
+    rgba(205,208,216,.28) 55%,
+    rgba(255,255,255,.48) 100%);
+  border: 1px solid rgba(255,255,255,.6);
+  border-bottom-color: rgba(255,255,255,.35);
+  box-shadow: 0 10px 26px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(255,255,255,.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
 }
 #dock::after{ /* glass shelf lip */
   content:"";
-  position:absolute; left: 6px; right: 6px; bottom: 2px; height: 9px;
+  position:absolute; left: 6px; right: 6px; bottom: 3px; height: 10px;
   border-radius: 50%;
-  background: linear-gradient(to bottom, rgba(255,255,255,.06), rgba(255,255,255,.30) 70%, rgba(255,255,255,.5));
-  filter: blur(.4px);
+  background: linear-gradient(to bottom, rgba(255,255,255,.08), rgba(255,255,255,.45) 60%, rgba(255,255,255,.7));
+  filter: blur(.5px);
   pointer-events:none;
 }
 .dock-row{
@@ -229,12 +236,17 @@ button{ font-family: inherit; }
   overflow: hidden;
   min-width: 280px;
   transform-origin: 50% 50%;
+  border: 1px solid rgba(0,0,0,.5);
 }
 .win.inactive{ box-shadow: 0 14px 34px rgba(0,0,0,.4), 0 0 0 1px rgba(0,0,0,.5); }
 .win-titlebar{
   position: relative; flex: 0 0 22px; height: 22px;
   display:flex; align-items:center; justify-content:center;
-  background: linear-gradient(to bottom, #efefef 0%, #d6d6d6 46%, #c4c4c4 52%, #dadada 100%);
+  background: linear-gradient(to bottom, #f4f4f4 0%, #e0e0e0 45%, #c8c8c8 52%, #dadada 100%);
+  background-image:
+    linear-gradient(to bottom, rgba(255,255,255,.25) 0%, rgba(255,255,255,0) 35%, rgba(0,0,0,.08) 50%, rgba(0,0,0,.15) 100%),
+    repeating-linear-gradient(90deg, var(--pinstripe) 0, var(--pinstripe) 1px, transparent 1px, transparent 4px);
+  background-blend-mode: overlay, normal;
   border-bottom: 1px solid #8c8c8c;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.85);
   font-size: 13px; font-weight: bold; color:#333;
@@ -255,12 +267,13 @@ button{ font-family: inherit; }
   position:relative;
   width: 14px; height: 14px; padding: 0;
   border-radius: 50%;
-  border: 1px solid rgba(0,0,0,.38);
-  box-shadow: inset 0 1px 2px rgba(255,255,255,.6), inset 0 -2px 3px rgba(0,0,0,.14);
+  border: 1px solid rgba(0,0,0,.42);
+  box-shadow: inset 0 1px 2px rgba(255,255,255,.75), inset 0 -2px 3px rgba(0,0,0,.18), 0 1px 1px rgba(0,0,0,.25);
   cursor: default;
   display:flex; align-items:center; justify-content:center;
-  font-size: 11px; font-weight: bold; line-height: 1; color: rgba(0,0,0,.6);
+  font-size: 11px; font-weight: bold; line-height: 1; color: rgba(0,0,0,.55);
   font-family: Helvetica, Arial, sans-serif;
+  background: radial-gradient(circle at 35% 28%, rgba(255,255,255,.55) 0%, rgba(200,200,200,.35) 45%, rgba(120,120,120,.3) 100%);
 }
 .tl span{ opacity:0; margin-top: -1px; pointer-events:none; }
 .traffic:hover .tl span{ opacity:.85; }
@@ -329,7 +342,12 @@ button{ font-family: inherit; }
 .finder-status{ flex:0 0 22px; height:22px; border-top:1px solid #b5b5b5; background: linear-gradient(#f2f2f2,#e4e4e4); font-size:11px; color:#555; display:flex; align-items:center; justify-content:center; }
 
 .safari-top{ flex:0 0 40px; height:40px; display:flex; align-items:center; gap:8px; padding: 0 10px; border-bottom:1px solid #9a9a9a;
-  background: linear-gradient(to bottom, #f0f0f0 0%, #d5d5d5 50%, #c6c6c6 52%, #dedede 100%); }
+  background: linear-gradient(to bottom, #f0f0f0 0%, #d5d5d5 50%, #c6c6c6 52%, #dedede 100%);
+  background-image:
+    linear-gradient(to bottom, rgba(255,255,255,.2) 0%, rgba(255,255,255,0) 35%, rgba(0,0,0,.08) 50%, rgba(0,0,0,.14) 100%),
+    repeating-linear-gradient(90deg, var(--pinstripe) 0, var(--pinstripe) 1px, transparent 1px, transparent 4px);
+  background-blend-mode: overlay, normal;
+}
 .safari-btn{ width:26px; height:22px; border-radius:5px; border:1px solid #8c8c8c; background: linear-gradient(#fdfdfd,#d9d9d9); font-size:14px; line-height:18px; color:#444; padding:0; }
 .safari-btn:disabled{ color:#b5b5b5; }
 .safari-url{ flex:1; height:22px; line-height:22px; border-radius: 11px; border:1px solid #9d9d9d; background:#fff; box-shadow: inset 0 1px 2px rgba(0,0,0,.18); padding: 0 10px; font-size:12px; color:#333; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
@@ -487,7 +505,7 @@ function mulberry32(seed){
   };
 }
 
-/* ================= Wallpaper: Andromeda-style galaxy ================= */
+/* ================= Wallpaper: Mac OS X 10.3 Panther Aqua ================= */
 function drawWallpaper(){
   const c = $('#wallpaper');
   const ctx = c.getContext('2d');
@@ -497,169 +515,61 @@ function drawWallpaper(){
   c.height = Math.max(1, Math.round(h * dpr));
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  const rnd = mulberry32(20100828);
-  const cx = w * 0.52, cy = h * 0.46;
-  const R = Math.min(w, h) * 0.60;
-  const tilt = -0.40;
-  const flat = 0.42;
-
-  // deep-space background
-  let g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.85);
-  g.addColorStop(0, '#141f38');
-  g.addColorStop(0.22, '#0a1122');
-  g.addColorStop(0.55, '#050813');
-  g.addColorStop(1, '#010208');
+  // deep aqua background
+  let g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#0a2e4a');
+  g.addColorStop(0.4, '#143e5f');
+  g.addColorStop(0.7, '#2a5a7f');
+  g.addColorStop(1, '#1e3a5c');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
 
-  // faint nebula washes
   ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 7; i++){
-    const nx = rnd() * w, ny = rnd() * h, nr = (0.25 + rnd() * 0.35) * Math.max(w, h);
-    const hue = 205 + rnd() * 60;
-    const ng = ctx.createRadialGradient(nx, ny, 0, nx, ny, nr);
-    ng.addColorStop(0, `hsla(${hue}, 55%, 45%, 0.045)`);
-    ng.addColorStop(1, 'hsla(230, 60%, 30%, 0)');
-    ctx.fillStyle = ng;
-    ctx.fillRect(nx - nr, ny - nr, nr * 2, nr * 2);
+
+  // soft blue-glow blobs (Aqua liquid look)
+  const rnd = mulberry32(20031024);
+  for (let i = 0; i < 22; i++){
+    const x = rnd() * w;
+    const y = rnd() * h * 0.9 + h * 0.05;
+    const rx = (0.12 + rnd() * 0.25) * w;
+    const ry = (0.06 + rnd() * 0.14) * h;
+    const g2 = ctx.createRadialGradient(x, y, 0, x, y, Math.max(rx, ry));
+    const hue = 190 + rnd() * 40;
+    g2.addColorStop(0, `hsla(${hue}, 70%, 55%, ${0.08 + rnd() * 0.12})`);
+    g2.addColorStop(0.5, `hsla(${hue}, 60%, 40%, ${0.03 + rnd() * 0.05})`);
+    g2.addColorStop(1, 'hsla(200, 60%, 30%, 0)');
+    ctx.fillStyle = g2;
+    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rnd() * 0.6, 0, 6.2832); ctx.fill();
   }
+
+  // lighter horizontal ripples
+  for (let i = 0; i < 6; i++){
+    const y = rnd() * h * 0.8 + h * 0.1;
+    const gw = ctx.createLinearGradient(0, y, 0, y + 40);
+    gw.addColorStop(0, 'rgba(255,255,255,0)');
+    gw.addColorStop(0.5, 'rgba(255,255,255,0.07)');
+    gw.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gw;
+    ctx.fillRect(0, y - 20, w, 40);
+  }
+
+  // bright focal highlight (Aqua "sun")
+  const fx = w * 0.55, fy = h * 0.35;
+  const fg = ctx.createRadialGradient(fx, fy, 0, fx, fy, Math.min(w, h) * 0.5);
+  fg.addColorStop(0, 'rgba(255,255,255,0.16)');
+  fg.addColorStop(0.18, 'rgba(200,230,255,0.09)');
+  fg.addColorStop(0.45, 'rgba(120,180,240,0.04)');
+  fg.addColorStop(1, 'rgba(60,120,180,0)');
+  ctx.fillStyle = fg;
+  ctx.beginPath(); ctx.arc(fx, fy, Math.min(w, h) * 0.5, 0, 6.2832); ctx.fill();
+
   ctx.globalCompositeOperation = 'source-over';
-
-  // star field
-  ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 1500; i++){
-    const x = rnd() * w, y = rnd() * h;
-    const m = rnd();
-    const r = m < 0.86 ? 0.35 + rnd() * 0.55 : 0.8 + rnd() * 0.9;
-    const a = m < 0.86 ? 0.18 + rnd() * 0.45 : 0.65 + rnd() * 0.35;
-    const tint = rnd();
-    ctx.fillStyle = tint < 0.5 ? `rgba(255,255,255,${a})` : tint < 0.8 ? `rgba(190,215,255,${a})` : `rgba(255,236,200,${a})`;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
-  }
-  // bright stars with soft halos
-  for (let i = 0; i < 46; i++){
-    const x = rnd() * w, y = rnd() * h, r = 0.9 + rnd() * 1.3;
-    const hg = ctx.createRadialGradient(x, y, 0, x, y, r * 9);
-    hg.addColorStop(0, 'rgba(255,255,255,0.9)');
-    hg.addColorStop(0.12, 'rgba(200,220,255,0.45)');
-    hg.addColorStop(0.45, 'rgba(140,170,255,0.10)');
-    hg.addColorStop(1, 'rgba(120,150,255,0)');
-    ctx.fillStyle = hg;
-    ctx.beginPath(); ctx.arc(x, y, r * 9, 0, 6.2832); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(x, y, r * 0.55, 0, 6.2832); ctx.fill();
-  }
-
-  // galaxy disc glow (flattened ellipse via transform)
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(tilt);
-  ctx.scale(1, flat);
-  let dg = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.35);
-  dg.addColorStop(0, 'rgba(255,238,220,0.55)');
-  dg.addColorStop(0.10, 'rgba(255,214,190,0.30)');
-  dg.addColorStop(0.28, 'rgba(170,175,235,0.16)');
-  dg.addColorStop(0.55, 'rgba(90,105,190,0.09)');
-  dg.addColorStop(0.8, 'rgba(50,60,140,0.04)');
-  dg.addColorStop(1, 'rgba(20,25,70,0)');
-  ctx.fillStyle = dg;
-  ctx.beginPath(); ctx.arc(0, 0, R * 1.35, 0, 6.2832); ctx.fill();
-  ctx.restore();
-
-  // helper: draw a soft glowing blob in galaxy-plane coordinates
-  function blob(px, py, radius, stops){
-    const sg = ctx.createRadialGradient(px, py, 0, px, py, radius);
-    for (const s of stops) sg.addColorStop(s[0], s[1]);
-    ctx.fillStyle = sg;
-    ctx.beginPath(); ctx.arc(px, py, radius, 0, 6.2832); ctx.fill();
-  }
-  function gal(px, py){ // galaxy plane -> screen
-    const ct = Math.cos(tilt), st = Math.sin(tilt);
-    return [cx + px * ct - py * flat * st, cy + px * st + py * flat * ct];
-  }
-
-  // spiral arms
-  ctx.globalCompositeOperation = 'lighter';
-  const ARMS = 2;
-  for (let arm = 0; arm < ARMS; arm++){
-    const phase = arm * Math.PI;
-    const N = 170;
-    for (let i = 0; i < N; i++){
-      const t = i / N;
-      const theta = phase + t * 3.35 + (rnd() - 0.5) * 0.10;
-      const rr = R * (0.07 + 0.93 * t) * (0.97 + rnd() * 0.08);
-      const wobble = (rnd() - 0.5) * R * 0.045 * (0.4 + t);
-      const px = rr * Math.cos(theta) - wobble * Math.sin(theta);
-      const py = rr * Math.sin(theta) + wobble * Math.cos(theta);
-      const [sx, sy] = gal(px, py);
-      // color: warm core -> blue-white outer
-      const warm = Math.max(0, 1 - t * 2.2);
-      const radius = R * (0.035 + 0.10 * t) * (0.7 + rnd() * 0.7);
-      const alpha = (0.085 * Math.pow(1 - t, 0.9) + 0.022) * (0.7 + rnd() * 0.6);
-      if (warm > 0.35){
-        blob(sx, sy, radius, [[0, `rgba(255,233,208,${alpha * 1.5})`], [0.4, `rgba(255,205,170,${alpha * 0.7})`], [1, 'rgba(255,190,160,0)']]);
-      } else {
-        blob(sx, sy, radius, [[0, `rgba(205,221,255,${alpha * 1.25})`], [0.45, `rgba(160,180,245,${alpha * 0.6})`], [1, 'rgba(120,140,230,0)']]);
-      }
-    }
-    // dense star clusters along arm
-    for (let i = 0; i < 900; i++){
-      const t = Math.pow(rnd(), 1.25);
-      const theta = phase + t * 3.35 + (rnd() - 0.5) * 0.22;
-      const rr = R * (0.08 + 0.92 * t) * (0.92 + rnd() * 0.16);
-      const [sx, sy] = gal(rr * Math.cos(theta), rr * Math.sin(theta));
-      const a = (0.25 + rnd() * 0.55) * (1 - t * 0.55);
-      ctx.fillStyle = rnd() < 0.7 ? `rgba(215,228,255,${a})` : `rgba(255,232,205,${a})`;
-      ctx.beginPath(); ctx.arc(sx, sy, 0.35 + rnd() * 0.7, 0, 6.2832); ctx.fill();
-    }
-  }
-
-  // pink star-forming knots
-  for (let i = 0; i < 44; i++){
-    const arm = i % 2, phase = arm * Math.PI;
-    const t = 0.18 + rnd() * 0.75;
-    const theta = phase + t * 3.35 + (rnd() - 0.5) * 0.16;
-    const rr = R * (0.08 + 0.92 * t) * (0.95 + rnd() * 0.1);
-    const [sx, sy] = gal(rr * Math.cos(theta), rr * Math.sin(theta));
-    blob(sx, sy, R * (0.018 + rnd() * 0.02), [[0, 'rgba(255,150,190,0.45)'], [0.5, 'rgba(230,110,170,0.18)'], [1, 'rgba(200,90,160,0)']]);
-  }
-
-  // dust lanes (subtle dark streaks inside arms)
-  ctx.globalCompositeOperation = 'source-over';
-  for (let arm = 0; arm < 2; arm++){
-    const phase = arm * Math.PI + 0.06;
-    for (let i = 0; i < 46; i++){
-      const t = 0.10 + (i / 46) * 0.82;
-      const theta = phase + t * 3.35;
-      const rr = R * (0.07 + 0.93 * t) * 0.93;
-      const [sx, sy] = gal(rr * Math.cos(theta), rr * Math.sin(theta));
-      const radius = R * (0.03 + 0.055 * t);
-      blob(sx, sy, radius, [[0, 'rgba(6,7,16,0.20)'], [0.6, 'rgba(6,7,16,0.09)'], [1, 'rgba(6,7,16,0)']]);
-    }
-  }
-
-  // bright galactic core
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(tilt);
-  ctx.scale(1, 0.72);
-  let cg = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.22);
-  cg.addColorStop(0, 'rgba(255,252,246,0.98)');
-  cg.addColorStop(0.10, 'rgba(255,238,214,0.85)');
-  cg.addColorStop(0.28, 'rgba(255,205,165,0.40)');
-  cg.addColorStop(0.55, 'rgba(230,160,140,0.15)');
-  cg.addColorStop(1, 'rgba(200,130,120,0)');
-  ctx.fillStyle = cg;
-  ctx.beginPath(); ctx.arc(0, 0, R * 0.22, 0, 6.2832); ctx.fill();
-  ctx.restore();
 
   // vignette
-  ctx.globalCompositeOperation = 'source-over';
-  const vg = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.35, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+  const vg = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.3, w * 0.5, h * 0.5, Math.max(w, h) * 0.9);
   vg.addColorStop(0, 'rgba(0,0,0,0)');
-  vg.addColorStop(0.75, 'rgba(0,0,0,0.22)');
-  vg.addColorStop(1, 'rgba(0,0,0,0.62)');
+  vg.addColorStop(0.55, 'rgba(0,0,0,0.15)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.45)');
   ctx.fillStyle = vg;
   ctx.fillRect(0, 0, w, h);
 }
@@ -967,7 +877,7 @@ function buildDock(){
   }
 }
 
-/* Dock magnification (Leopard/Snow Leopard style) */
+/* Dock magnification (Panther style) */
 function initDockMagnify(){
   const dock = $('#dock');
   const SIGMA = 72, MAX = 0.82;
@@ -1666,9 +1576,9 @@ function renderAboutBody(){
   const a = el('div', 'about');
   a.innerHTML =
     '<div class="logo"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 8.4 C11.4 7.6 10.2 7 9.1 7 C6.4 7 4 9.6 4 13.4 C4 18.2 7.6 23.8 10.4 23.8 C11.7 23.8 12 22.9 12 22.9 C12 22.9 12.3 23.8 13.6 23.8 C16.4 23.8 20 18.2 20 13.4 C20 9.6 17.6 7 14.9 7 C13.8 7 12.6 7.6 12 8.4 Z M12.7 5.4 C12.9 3.2 14.8 1.4 17.2 1.2 C17.2 3.5 15.4 5.5 12.7 5.4 Z"/></svg></div>' +
-    '<h2>Mac OS X</h2><div class="ver">Version 10.6.8</div><hr>' +
-    '<div class="row"><span>Processor</span><span>2.4 GHz Intel Core 2 Duo</span></div>' +
-    '<div class="row"><span>Memory</span><span>4 GB 1067 MHz DDR3</span></div>' +
+    '<h2>Mac OS X</h2><div class="ver">Version 10.3.9</div><hr>' +
+    '<div class="row"><span>Processor</span><span>1.25 GHz PowerPC G4</span></div>' +
+    '<div class="row"><span>Memory</span><span>512 MB DDR SDRAM</span></div>' +
     '<div class="row"><span>Startup Disk</span><span>Macintosh HD</span></div><hr>' +
     '<div class="note">This is a fan-made visual recreation in HTML and CSS, not a real operating system. ' +
     'Hardware details above are sample text.</div>' +

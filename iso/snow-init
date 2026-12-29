@@ -1,5 +1,5 @@
 #!/bin/sh
-# Snow Leopard 10.6 live session: udev -> dbus -> Xorg (vesa) -> openbox -> firefox kiosk.
+# Mac OS X 10.3 Panther live session: udev -> dbus -> Xorg (vesa) -> openbox -> firefox kiosk.
 export PATH=/usr/bin:/usr/sbin:/bin:/sbin
 export HOME=/root
 export LANG=C.UTF-8
@@ -19,7 +19,7 @@ mount -t tmpfs -o size=64m tmpfs /var/cache/fontconfig
 mount -t tmpfs -o size=768m,mode=0700 tmpfs /root
 mkdir -p /run/user/0 /run/dbus /run/udev /tmp/.X11-unix /var/log 2>/dev/null
 chmod 1777 /tmp /tmp/.X11-unix /dev/shm /var/tmp /run/user/0 2>/dev/null
-hostname snow-leopard 2>/dev/null
+hostname macosx-panther 2>/dev/null
 ifconfig lo 127.0.0.1 up 2>/dev/null
 say "session start"
 

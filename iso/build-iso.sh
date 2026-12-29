@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
-# Snow Leopard 10.6 — сборка загрузочного live-ISO на базе Alpine Linux.
+# Mac OS X 10.3 Panther — сборка загрузочного live-ISO на базе Alpine Linux.
 #
 # Берётся официальный alpine-minirootfs, в chroot ставятся Xorg (vesa),
 # Openbox, Firefox ESR (переодетый в Safari) и шрифты, внутрь кладётся index.html — веб-рабочий стол
-# в стиле Mac OS X 10.6 Snow Leopard. Система пакуется в squashfs, вокруг неё
+# в стиле Mac OS X 10.3 Panther. Система пакуется в squashfs, вокруг неё
 # собирается свой initramfs (busybox-static + нужные модули ядра) и ISO
 # с BIOS-загрузкой через isolinux (isohybrid).
 #
 # Запускать от root:  sudo bash iso/build-iso.sh
-# Переменные: SNOW_BUILD_DIR (по умолчанию iso/build), SNOW_OUT_DIR (dist/).
+# Переменные: PANTHER_BUILD_DIR (по умолчанию iso/build), PANTHER_OUT_DIR (dist/).
 
 set -euo pipefail
 
 HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd -- "$HERE/.." && pwd)"
-WORK="${SNOW_BUILD_DIR:-$HERE/build}"
-OUT_DIR="${SNOW_OUT_DIR:-$PROJECT_DIR/dist}"
-OUT_NAME="snow-leopard-10.6-amd64.iso"
-VOLID="SNOW_LEOPARD_106"
+WORK="${PANTHER_BUILD_DIR:-$HERE/build}"
+OUT_DIR="${PANTHER_OUT_DIR:-$PROJECT_DIR/dist}"
+OUT_NAME="macosx-10.3-panther-amd64.iso"
+VOLID="MACOSX_103_PANTHER"
 
 ALPINE_BRANCH="v3.23"
 ALPINE_MIRROR="https://dl-cdn.alpinelinux.org/alpine"

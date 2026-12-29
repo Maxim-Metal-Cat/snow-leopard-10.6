@@ -1,9 +1,9 @@
-Snow Leopard 10.6 (live)
+Mac OS X 10.3 Panther (live)
 
-This CD boots a recreation of the Mac OS X 10.6 Snow Leopard desktop
+This CD boots a recreation of the Mac OS X 10.3 Panther desktop
 (1920x1080 where the video BIOS offers it, otherwise the nearest
-supported mode; galaxy wallpaper, transparent menu bar, glass Dock) as a
-full-screen Firefox ESR session themed as Safari 5 (grey title bar with
+supported mode; Aqua wallpaper, brushed metal menu bar, glass Dock) as a
+full-screen Firefox ESR session themed as Safari 1.0 (gray title bar with
 traffic lights, rounded white address field, search field with magnifier,
 bookmark bar). It runs entirely from CD/RAM: nothing is installed on the
 disk and nothing is changed.
@@ -21,7 +21,7 @@ Guest", ACPI) powers it off too. "Log Out" shows a local login overlay.
 BIOS boot only. x86_64. No network inside the guest. Settings are kept only
 until you power off the VM.
 
-Base: Alpine Linux 3.23 + Xorg (vesa) + Openbox + Firefox ESR (Safari 5 look).
+Base: Alpine Linux 3.23 + Xorg (vesa) + Openbox + Firefox ESR (Safari 1.0 look).
 Desktop page: /opt/snowleopard/index.html (single self-contained HTML file).
 
 Source: https://github.com/Maxim-Metal-Cat/snow-leopard-10.6

@@ -1,8 +1,8 @@
-name: Сборка ISO Snow Leopard 10.6
+name: Сборка ISO Mac OS X 10.3 Panther
 
-# Запускается вручную: Actions → «Сборка ISO Snow Leopard 10.6» → Run workflow.
+# Запускается вручную: Actions → «Сборка ISO Mac OS X 10.3 Panther» → Run workflow.
 # Собирает загрузочный live-ISO (Alpine Linux + Xorg vesa + Firefox ESR kiosk,
-# переодетый в Safari 5, с нашим рабочим столом) и выкладывает его артефактом запуска.
+# переодетый в Safari 1.0, с нашим рабочим столом) и выкладывает его артефактом запуска.
 on:
   workflow_dispatch:
 
@@ -38,23 +38,23 @@ jobs:
       - name: Контрольная сумма
         run: |
           cd dist
-          sha256sum snow-leopard-10.6-amd64.iso | tee snow-leopard-10.6-amd64.iso.sha256
+          sha256sum macosx-10.3-panther-amd64.iso | tee macosx-10.3-panther-amd64.iso.sha256
 
       - name: "Проверка ISO: BIOS-загрузка, squashfs, initramfs"
         run: |
           set -euo pipefail
-          ISO=dist/snow-leopard-10.6-amd64.iso
+          ISO=dist/macosx-10.3-panther-amd64.iso
           xorriso -indev "$ISO" -report_el_torito plain -report_system_area plain 2>&1 | grep -Ei "El Torito|boot|isohybrid" | head -10
           # squashfs внутри ISO должен читаться
-          mkdir -p /tmp/snowchk
-          xorriso -osirrox on -indev "$ISO" -extract /live/rootfs.squashfs /tmp/snowchk/rootfs.squashfs >/dev/null 2>&1
-          xorriso -osirrox on -indev "$ISO" -extract /boot/initramfs.gz /tmp/snowchk/initramfs.gz >/dev/null 2>&1
-          unsquashfs -ll /tmp/snowchk/rootfs.squashfs | grep -E "sbin/snow-init|opt/snowleopard/index.html|etc/X11/xorg.conf|usr/local/bin/snowctl|firefox-profile/|usr/lib/firefox[^/]*/firefox$|usr/lib/firefox[^/]*/snow.cfg$|sbin/init$" | head -14
-          gzip -t /tmp/snowchk/initramfs.gz
-          mkdir -p /tmp/snowchk/i && gzip -dc /tmp/snowchk/initramfs.gz | (cd /tmp/snowchk/i && cpio -id --quiet)
-          ls /tmp/snowchk/i/init /tmp/snowchk/i/bin/busybox
-          cat /tmp/snowchk/i/modules.list
-          rm -rf /tmp/snowchk
+          mkdir -p /tmp/pantherchk
+          xorriso -osirrox on -indev "$ISO" -extract /live/rootfs.squashfs /tmp/pantherchk/rootfs.squashfs >/dev/null 2>&1
+          xorriso -osirrox on -indev "$ISO" -extract /boot/initramfs.gz /tmp/pantherchk/initramfs.gz >/dev/null 2>&1
+          unsquashfs -ll /tmp/pantherchk/rootfs.squashfs | grep -E "sbin/snow-init|opt/snowleopard/index.html|etc/X11/xorg.conf|usr/local/bin/snowctl|firefox-profile/|usr/lib/firefox[^/]*/firefox$|usr/lib/firefox[^/]*/snow.cfg$|sbin/init$" | head -14
+          gzip -t /tmp/pantherchk/initramfs.gz
+          mkdir -p /tmp/pantherchk/i && gzip -dc /tmp/pantherchk/initramfs.gz | (cd /tmp/pantherchk/i && cpio -id --quiet)
+          ls /tmp/pantherchk/i/init /tmp/pantherchk/i/bin/busybox
+          cat /tmp/pantherchk/i/modules.list
+          rm -rf /tmp/pantherchk
 
       - name: "Курительный запуск в QEMU (необязательный)"
         continue-on-error: true
@@ -66,14 +66,14 @@ jobs:
             echo "qemu-system-x86_64 недоступен — пропускаю курительный запуск"
             exit 0
           fi
-          SERIAL=/tmp/snow-serial.log
-          QMP=/tmp/snow-qmp.sock
-          SHOTS=/tmp/snowshots
+          SERIAL=/tmp/panther-serial.log
+          QMP=/tmp/panther-qmp.sock
+          SHOTS=/tmp/panthershots
           : > "$SERIAL"
           rm -rf "$QMP" "$SHOTS" && mkdir -p "$SHOTS"
-          qemu-system-x86_64 -m 2048 -smp 2 -machine pc,accel=kvm:tcg -cdrom dist/snow-leopard-10.6-amd64.iso \
+          qemu-system-x86_64 -m 2048 -smp 2 -machine pc,accel=kvm:tcg -cdrom dist/macosx-10.3-panther-amd64.iso \
             -boot d -display none -serial "file:$SERIAL" -qmp "unix:$QMP,server,nowait" -no-reboot \
-            >/tmp/snow-qemu.log 2>&1 &
+            >/tmp/panther-qemu.log 2>&1 &
           QPID=$!
           for i in $(seq 1 60); do
             sleep 5
@@ -89,9 +89,9 @@ jobs:
           done
           sleep 8
           echo "::group::проверка мыши и клавиатуры через QMP"
-          python3 iso/qmp-smoke.py "$QMP" "$SHOTS" > /tmp/snow-smoke.log 2>&1 || echo "::warning::проверка ввода и выключения в QEMU не прошла"
-          cat /tmp/snow-smoke.log
-          if grep -q "SMOKE POWER: OK" /tmp/snow-smoke.log; then
+          python3 iso/qmp-smoke.py "$QMP" "$SHOTS" > /tmp/panther-smoke.log 2>&1 || echo "::warning::проверка ввода и выключения в QEMU не прошла"
+          cat /tmp/panther-smoke.log
+          if grep -q "SMOKE POWER: OK" /tmp/panther-smoke.log; then
             echo "✓ Кнопка питания (ACPI) выключила машину"
           else
             echo "::warning::Кнопка питания ACPI не выключила машину в QEMU"
@@ -113,18 +113,18 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: snow-leopard-screenshot
-          path: /tmp/snowshots/*.png
+          name: macosx-10.3-panther-screenshot
+          path: /tmp/panthershots/*.png
           if-no-files-found: ignore
           retention-days: 14
 
       - name: Выложить ISO артефактом
         uses: actions/upload-artifact@v4
         with:
-          name: snow-leopard-10.6-amd64
+          name: macosx-10.3-panther-amd64
           path: |
-            dist/snow-leopard-10.6-amd64.iso
-            dist/snow-leopard-10.6-amd64.iso.sha256
+            dist/macosx-10.3-panther-amd64.iso
+            dist/macosx-10.3-panther-amd64.iso.sha256
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
@@ -132,13 +132,13 @@ jobs:
       - name: Итог в сводку
         if: always()
         run: |
-          SHA="$( [ -f dist/snow-leopard-10.6-amd64.iso.sha256 ] && cut -d' ' -f1 dist/snow-leopard-10.6-amd64.iso.sha256 || echo '—')"
-          SIZE="$( [ -f dist/snow-leopard-10.6-amd64.iso ] && du -h dist/snow-leopard-10.6-amd64.iso | cut -f1 || echo '—')"
+          SHA="$( [ -f dist/macosx-10.3-panther-amd64.iso.sha256 ] && cut -d' ' -f1 dist/macosx-10.3-panther-amd64.iso.sha256 || echo '—')"
+          SIZE="$( [ -f dist/macosx-10.3-panther-amd64.iso ] && du -h dist/macosx-10.3-panther-amd64.iso | cut -f1 || echo '—')"
           {
-            echo "## Snow Leopard 10.6 — ISO"
+            echo "## Mac OS X 10.3 Panther — ISO"
             echo ""
-            echo "- ISO: \`snow-leopard-10.6-amd64.iso\`, размер $SIZE"
+            echo "- ISO: \`macosx-10.3-panther-amd64.iso\`, размер $SIZE"
             echo "- SHA-256: \`$SHA\`"
-            echo "- Скачать: раздел **Artifacts** внизу страницы запуска → \`snow-leopard-10.6-amd64\`"
-            echo "- Запуск в QEMU: \`qemu-system-x86_64 -m 2048 -cdrom snow-leopard-10.6-amd64.iso\`"
+            echo "- Скачать: раздел **Artifacts** внизу страницы запуска → \`macosx-10.3-panther-amd64\`"
+            echo "- Запуск в QEMU: \`qemu-system-x86_64 -m 2048 -cdrom macosx-10.3-panther-amd64.iso\`"
           } >> "$GITHUB_STEP_SUMMARY"

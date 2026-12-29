@@ -1,5 +1,5 @@
 #!/bin/busybox sh
-# Snow Leopard 10.6 live initramfs: load storage modules, find the live medium,
+# Mac OS X 10.3 Panther live initramfs: load storage modules, find the live medium,
 # mount rootfs.squashfs through loop, switch_root into /sbin/snow-init.
 
 BB=/bin/busybox

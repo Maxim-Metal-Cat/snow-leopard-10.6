@@ -1,8 +1,9 @@
-# Snow Leopard 10.6 — рабочий стол Mac OS X 10.6 в браузере и на live-ISO
+# Mac OS X 10.3 Panther — рабочий стол Mac OS X 10.3 в браузере и на live-ISO
 
-Воссоздание рабочего стола Mac OS X 10.6 Snow Leopard: галактические обои,
-прозрачное меню-бар (часы, Spotlight), стеклянный 3D-Dock с увеличением,
-окна приложений. Всё оформление — оригинальная графика, написанная с нуля
+Воссоздание рабочего стола Mac OS X 10.3 Panther: глянцевая Aqua-обои,
+brushed metal меню-бар (часы, статус иконки), стеклянный 3D-Dock с увеличением,
+окна приложений с brushed metal заголовками и цветными светофорами.
+Всё оформление — оригинальная графика, написанная с нуля
 (SVG-иконки, canvas-обои); код и ресурсы Apple не используются.
 
 ## Что в репозитории
@@ -11,7 +12,7 @@
   зависимостей. Открывается двойным щелчком в любом современном браузере.
 - `iso/` — рецепт загрузочного live-ISO: Alpine Linux + Xorg (vesa) +
   Openbox + Firefox ESR в kiosk-режиме с этим рабочим столом. Firefox
-  оформлен под Safari 5 той эпохи: серая панель с «светофором» и заголовком,
+  оформлен под Safari 1.0 той эпохи: серая панель с «светофором» и заголовком,
   белая скруглённая адресная строка, поле поиска с лупой, панель закладок.
   - `iso/build-iso.sh` — сборка (Alpine minirootfs в chroot → squashfs +
     свой initramfs на busybox → ISO с isolinux/isohybrid).
@@ -25,22 +26,21 @@
     перезагружают машину.
   - `iso/xorg.conf`, `iso/isolinux.cfg`, `iso/README.txt`.
 - `.github/workflows/build-iso.yml` — сборка ISO в GitHub Actions
-  (запуск вручную: Actions → «Сборка ISO Snow Leopard 10.6» → Run workflow).
+  (запуск вручную: Actions → «Сборка ISO Mac OS X 10.3 Panther» → Run workflow).
 
 ## ISO
 
-Скачать: Actions → «Сборка ISO Snow Leopard 10.6» → нужный запуск →
-раздел **Artifacts** → `snow-leopard-10.6-amd64` (≈1,2 ГБ). Там же артефакт
-`snow-leopard-screenshot` — четыре кадра из QEMU: рабочий стол, курсор после
+Скачать: Actions → «Сборка ISO Mac OS X 10.3 Panther» → нужный запуск →
+раздел **Artifacts** → `macosx-10.3-panther-amd64` (≈1,2 ГБ). Там же артефакт
+`macosx-10.3-panther-screenshot` — кадры из QEMU: рабочий стол, курсор после
 движения мыши, открытое меню Apple после клика и Spotlight после Ctrl+Space.
-Так курительный запуск проверяет, что мышь и клавиатура в гостя доходят.
 Артефакты хранятся 14 дней; чтобы получить свежий ISO, запустите workflow
 заново.
 
 Запуск в QEMU (BIOS, x86_64):
 
 ```sh
-qemu-system-x86_64 -m 2048 -cdrom snow-leopard-10.6-amd64.iso
+qemu-system-x86_64 -m 2048 -cdrom macosx-10.3-panther-amd64.iso
 ```
 
 Или записать на CD/DVD/флешку (`dd if=...iso of=/dev/sdX bs=4M`).
@@ -79,4 +79,4 @@ Guest», ACPI) тоже выключает систему. «Log Out» пока�
 sudo bash iso/build-iso.sh
 ```
 
-Результат — `dist/snow-leopard-10.6-amd64.iso`.
+Результат — `dist/macosx-10.3-panther-amd64.iso`.

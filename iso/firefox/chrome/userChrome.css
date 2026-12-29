@@ -1,4 +1,4 @@
-/* Snow Leopard Safari 5 look for Firefox ESR (firefox-esr 140.x) */
+/* Mac OS X 10.3 Panther Safari 1.0 look for Firefox ESR (firefox-esr 140.x) */
 @namespace url("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul");
 /* Gecko: селекторы без типа (id/class) совпадают только с XUL-элементами,
    поэтому HTML-элементы панели (moz-urlbar, div, input, moz-button) — через html| */
@@ -29,7 +29,7 @@
 }
 #TabsToolbar > * { display: none !important; }
 #TabsToolbar::before {
-  content: "Mac OS X 10.6 Snow Leopard \2014 Desktop";
+  content: "Mac OS X 10.3 Panther \2014 Desktop";
   display: block;
   height: 24px;
   line-height: 25px;
