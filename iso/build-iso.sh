@@ -2,7 +2,7 @@
 # Snow Leopard 10.6 — сборка загрузочного live-ISO на базе Alpine Linux.
 #
 # Берётся официальный alpine-minirootfs, в chroot ставятся Xorg (vesa),
-# Openbox, Chromium и шрифты, внутрь кладётся index.html — веб-рабочий стол
+# Openbox, Firefox ESR (переодетый в Safari) и шрифты, внутрь кладётся index.html — веб-рабочий стол
 # в стиле Mac OS X 10.6 Snow Leopard. Система пакуется в squashfs, вокруг неё
 # собирается свой initramfs (busybox-static + нужные модули ядра) и ISO
 # с BIOS-загрузкой через isolinux (isohybrid).
@@ -28,19 +28,22 @@ ALPINE_REPO="$ALPINE_MIRROR/$ALPINE_BRANCH"
 # Пакеты live-системы. Xorg — только vesa/fbdev (BIOS-загрузка без KMS),
 # шрифты — Liberation (метрики Arial) и DejaVu как замена Lucida Grande.
 PKGS="alpine-base linux-lts busybox-static xorg-server xf86-video-vesa xf86-video-fbdev
-      xf86-input-libinput xf86-input-evdev eudev dbus openbox chromium fontconfig
+      xf86-input-libinput xf86-input-evdev eudev dbus openbox firefox-esr fontconfig
       font-dejavu ttf-liberation font-misc-misc font-alias xkeyboard-config xkbcomp
-      xinput xrandr xdpyinfo xprop xwininfo xdotool xev"
+      xinput xrandr xdpyinfo xprop xwininfo xdotool xev acpid"
 
 # Модули ядра, нужные в initramfs, чтобы найти CD и смонтировать squashfs
 # (порядок загрузки считается через modprobe --show-depends).
 # Ввод: в linux-lts Alpine evdev, psmouse, mousedev и usbhid — модули, а udev
 # сам по modalias их не поднимает (в /dev/input тогда пусто и Xorg без ввода).
 # USB-контроллеры нужны для USB-клавиатуры/мыши (в т.ч. виртуальных в VMware).
+# button (ACPI) — модуль: без него кнопка питания (VMware «Shut Down Guest»,
+# system_powerdown у QEMU) не даёт события, и acpid ничего не видит.
 INITRAMFS_MODULES="loop iso9660 squashfs sr_mod ata_piix ata_generic ahci
                    virtio_blk virtio_pci virtio_scsi
                    evdev psmouse mousedev
-                   usbhid hid-generic uhci-hcd ehci-pci xhci-pci"
+                   usbhid hid-generic uhci-hcd ehci-pci xhci-pci
+                   button"
 
 ROOTFS="$WORK/rootfs"
 INITRAMFS="$WORK/initramfs"
@@ -65,7 +68,7 @@ tar -xzf "$WORK/minirootfs.tar.gz" -C "$ROOTFS"
 cp -L /etc/resolv.conf "$ROOTFS/etc/resolv.conf"
 
 # --- 2. chroot: apk add ---------------------------------------------------
-log "ставлю пакеты в chroot (chromium, xorg, шрифты)"
+log "ставлю пакеты в chroot (firefox-esr, xorg, шрифты)"
 mount --bind /proc "$ROOTFS/proc"
 mount --bind /sys "$ROOTFS/sys"
 mount --bind /dev "$ROOTFS/dev"
@@ -94,6 +97,22 @@ cp "$KERNEL" "$ISODIR/boot/vmlinuz"
 install -m 0755 "$HERE/snow-init" "$ROOTFS/sbin/snow-init"
 install -D -m 0644 "$HERE/xorg.conf" "$ROOTFS/etc/X11/xorg.conf"
 install -D -m 0644 "$PROJECT_DIR/index.html" "$ROOTFS/opt/snowleopard/index.html"
+install -D -m 0755 "$HERE/snowctl" "$ROOTFS/usr/local/bin/snowctl"
+
+# Профиль Firefox (вид Safari 5) + AutoConfig, который убирает «браузерные» горячие клавиши.
+# template — шаблон, snow-init копирует его в tmpfs-профиль при загрузке.
+install -d -m 0755 "$ROOTFS/opt/snowleopard/firefox-profile/chrome"
+install -m 0644 "$HERE/firefox/user.js" "$ROOTFS/opt/snowleopard/firefox-profile/user.js"
+install -m 0644 "$HERE/firefox/chrome/userChrome.css" "$ROOTFS/opt/snowleopard/firefox-profile/chrome/userChrome.css"
+FF_DIR=""
+for d in "$ROOTFS"/usr/lib/firefox*; do
+  [ -f "$d/application.ini" ] && FF_DIR="$d" && break
+done
+[ -n "$FF_DIR" ] || die "не найден каталог установки firefox (application.ini)"
+install -d -m 0755 "$FF_DIR/defaults/pref"
+install -m 0644 "$HERE/firefox/autoconfig/defaults/pref/autoconfig.js" "$FF_DIR/defaults/pref/autoconfig.js"
+install -m 0644 "$HERE/firefox/autoconfig/snow.cfg" "$FF_DIR/snow.cfg"
+log "профиль Firefox: $FF_DIR"
 
 # чистим лишнее: ядро/initramfs уже вынесены, кэш apk не нужен
 rm -rf "$ROOTFS/boot" "$ROOTFS/var/cache/apk/"* "$ROOTFS/usr/share/man/"* 2>/dev/null || true

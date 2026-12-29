@@ -1021,8 +1021,8 @@ const MENUS = {
     { label: 'Dock', disabled: true },
     { sep: 1 },
     { label: 'Sleep', action: () => sleepScreen() },
-    { label: 'Restart…', action: () => restartOrShut("Are you sure you want to restart your computer now?", 'Restarting…', restart) },
-    { label: 'Shut Down…', action: () => restartOrShut("Are you sure you want to shut down your computer now?", 'Shutting down…', null) },
+    { label: 'Restart…', action: () => restartOrShut("Are you sure you want to restart your computer now?", 'Restarting…', restart, 'reboot') },
+    { label: 'Shut Down…', action: () => restartOrShut("Are you sure you want to shut down your computer now?", 'Shutting down…', null, 'poweroff') },
     { sep: 1 },
     { label: 'Log Out Lemon…', shortcut: '⇧⌘Q', action: () => restartOrShut("Are you sure you want to log out now?", 'Logging out…', null) },
   ],
@@ -1804,10 +1804,35 @@ function hideOverlay(){
 function sleepScreen(){
   showOverlay('', 'sleep');
 }
-function restartOrShut(confirmMsg, progressMsg, after){
+function restart(){
+  location.reload();
+}
+
+/* В live-ISO работает локальная точка управления (iso/snowctl, только 127.0.0.1):
+   просим её выключить или перезагрузить машину. Вне ISO запрос не проходит и
+   остаётся прежняя имитация. */
+const GUEST_CONTROL_URL = 'http://127.0.0.1:7474/cgi-bin/';
+
+function guestControl(action){
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = (ok) => { if (!settled){ settled = true; resolve(ok); } };
+    const timer = setTimeout(() => done(false), 1500);
+    try {
+      fetch(GUEST_CONTROL_URL + action, { mode: 'no-cors', cache: 'no-store' })
+        .then(() => { clearTimeout(timer); done(true); },
+              () => { clearTimeout(timer); done(false); });
+    } catch (e) {
+      clearTimeout(timer);
+      done(false);
+    }
+  });
+}
+
+function restartOrShut(confirmMsg, progressMsg, after, guestAction){
   if (!window.confirm(confirmMsg)) return;
   showOverlay(progressMsg, after ? 'restart' : 'shutdown');
-  overlayTimers.push(setTimeout(() => {
+  const fallback = () => {
     if (after){
       hideOverlay();
       after();
@@ -1816,7 +1841,11 @@ function restartOrShut(confirmMsg, progressMsg, after){
       overlay.querySelector('.spin').style.display = 'none';
       $('#overlay-msg').textContent = 'Click anywhere to start up';
     }
-  }, 1800));
+  };
+  overlayTimers.push(setTimeout(() => {
+    if (!guestAction) fallback();
+    else guestControl(guestAction).then((ok) => { if (!ok) fallback(); });
+  }, 1200));
 }
 function openAbout(){
   openApp('about');

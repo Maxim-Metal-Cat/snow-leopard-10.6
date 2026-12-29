@@ -1,8 +1,8 @@
 name: Сборка ISO Snow Leopard 10.6
 
 # Запускается вручную: Actions → «Сборка ISO Snow Leopard 10.6» → Run workflow.
-# Собирает загрузочный live-ISO (Alpine Linux + Xorg vesa + Chromium kiosk
-# с нашим рабочим столом) и выкладывает его артефактом запуска.
+# Собирает загрузочный live-ISO (Alpine Linux + Xorg vesa + Firefox ESR kiosk,
+# переодетый в Safari 5, с нашим рабочим столом) и выкладывает его артефактом запуска.
 on:
   workflow_dispatch:
 
@@ -49,7 +49,7 @@ jobs:
           mkdir -p /tmp/snowchk
           xorriso -osirrox on -indev "$ISO" -extract /live/rootfs.squashfs /tmp/snowchk/rootfs.squashfs >/dev/null 2>&1
           xorriso -osirrox on -indev "$ISO" -extract /boot/initramfs.gz /tmp/snowchk/initramfs.gz >/dev/null 2>&1
-          unsquashfs -ll /tmp/snowchk/rootfs.squashfs | grep -E "sbin/snow-init|opt/snowleopard/index.html|etc/X11/xorg.conf|bin/chromium|sbin/init$" | head -10
+          unsquashfs -ll /tmp/snowchk/rootfs.squashfs | grep -E "sbin/snow-init|opt/snowleopard/index.html|etc/X11/xorg.conf|usr/local/bin/snowctl|firefox-profile/|usr/lib/firefox[^/]*/firefox$|usr/lib/firefox[^/]*/snow.cfg$|sbin/init$" | head -14
           gzip -t /tmp/snowchk/initramfs.gz
           mkdir -p /tmp/snowchk/i && gzip -dc /tmp/snowchk/initramfs.gz | (cd /tmp/snowchk/i && cpio -id --quiet)
           ls /tmp/snowchk/i/init /tmp/snowchk/i/bin/busybox
@@ -77,23 +77,31 @@ jobs:
           QPID=$!
           for i in $(seq 1 60); do
             sleep 5
-            if grep -q "SNOW: starting chromium" "$SERIAL" 2>/dev/null; then break; fi
+            if grep -q "SNOW: starting firefox" "$SERIAL" 2>/dev/null; then break; fi
             kill -0 "$QPID" 2>/dev/null || break
           done
-          sleep 30
+          # Firefox под TCG стартует медленнее Chromium — даём странице время отрисоваться
+          sleep 75
           echo "::group::проверка мыши и клавиатуры через QMP"
-          python3 iso/qmp-smoke.py "$QMP" "$SHOTS" || echo "::warning::проверка ввода в QEMU не прошла"
+          python3 iso/qmp-smoke.py "$QMP" "$SHOTS" > /tmp/snow-smoke.log 2>&1 || echo "::warning::проверка ввода и выключения в QEMU не прошла"
+          cat /tmp/snow-smoke.log
+          if grep -q "SMOKE POWER: OK" /tmp/snow-smoke.log; then
+            echo "✓ Кнопка питания (ACPI) выключила машину"
+          else
+            echo "::warning::Кнопка питания ACPI не выключила машину в QEMU"
+          fi
           echo "::endgroup::"
           kill "$QPID" 2>/dev/null || true
           wait "$QPID" 2>/dev/null || true
           echo "::group::serial.log"
           tail -60 "$SERIAL" || true
           echo "::endgroup::"
-          if grep -q "SNOW: starting chromium" "$SERIAL"; then
-            echo "✓ Система дошла до запуска Chromium в kiosk-режиме"
+          if grep -q "SNOW: starting firefox" "$SERIAL"; then
+            echo "✓ Система дошла до запуска Firefox в kiosk-режиме"
           else
-            echo "::warning::Курительный запуск не дошёл до запуска Chromium — смотри serial.log выше"
+            echo "::warning::Курительный запуск не дошёл до запуска Firefox — смотри serial.log выше"
           fi
+          grep -a "SNOW: focus:" "$SERIAL" | head -2 || true
 
       - name: Выложить скриншоты из QEMU
         if: always()

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Snow Leopard 10.6 live session: udev -> dbus -> Xorg (vesa) -> openbox -> chromium kiosk.
+# Snow Leopard 10.6 live session: udev -> dbus -> Xorg (vesa) -> openbox -> firefox kiosk.
 export PATH=/usr/bin:/usr/sbin:/bin:/sbin
 export HOME=/root
 export LANG=C.UTF-8
@@ -39,6 +39,28 @@ fi
 
 /usr/bin/dbus-daemon --system --fork --nopidfile 2>/dev/null
 
+# Кнопка питания (VMware «Shut Down Guest», QEMU system_powerdown): ACPI -> button -> acpid.
+mkdir -p /run/snow-acpi/events
+printf '#!/bin/sh\n/bin/sync\n/sbin/poweroff -f\n' > /run/snow-acpi/power.sh
+chmod 755 /run/snow-acpi/power.sh
+printf 'event=button/power.*\naction=/run/snow-acpi/power.sh\n' > /run/snow-acpi/events/power
+if command -v acpid >/dev/null 2>&1; then
+  acpid -c /run/snow-acpi/events 2>/var/log/snow-acpid.err
+  say "acpid started (err: $(head -1 /var/log/snow-acpid.err 2>/dev/null))"
+else
+  say "acpid missing"
+fi
+
+# Точка управления для страницы (только loopback):
+# GET http://127.0.0.1:7474/cgi-bin/poweroff|reboot|status -> snowctl.
+if [ -x /usr/local/bin/snowctl ] && [ -x /bin/busybox.static ]; then
+  (while true; do /bin/busybox.static nc -lk -p 7474 -s 127.0.0.1 -e /usr/local/bin/snowctl 2>/dev/null; sleep 1; done) &
+  sleep 1
+  say "snowctl: $(/bin/busybox.static wget -T 3 -q -O - http://127.0.0.1:7474/cgi-bin/status 2>&1 | head -1)"
+else
+  say "snowctl missing"
+fi
+
 /usr/bin/Xorg :0 vt7 -nolisten tcp -noreset -config /etc/X11/xorg.conf -logfile /var/log/snow-xorg.log 2>/tmp/xorg.err &
 i=0
 while [ $i -lt 30 ]; do
@@ -76,14 +98,21 @@ if command -v openbox >/dev/null 2>&1; then
   say "openbox started"
 fi
 
-# Диагностика окна и фокуса, когда Chromium уже на экране (~20 с после старта).
+# Профиль Firefox (вид Safari 5): шаблон из squashfs копируем в tmpfs, чтобы браузер мог писать.
+FF_PROFILE=/root/.mozilla/snow
+rm -rf "$FF_PROFILE"
+mkdir -p "$FF_PROFILE"
+cp -R /opt/snowleopard/firefox-profile/. "$FF_PROFILE/" 2>/dev/null
+chmod -R u+w "$FF_PROFILE" 2>/dev/null
+
+# Диагностика окна и фокуса, когда Firefox уже на экране (~20 с после старта).
 (
   sleep 20
   if command -v xprop >/dev/null 2>&1; then
     xprop -root _NET_SUPPORTING_WM_CHECK _NET_ACTIVE_WINDOW 2>&1 | head -6 | while read -r l; do say "xprop: $l"; done
   fi
   if command -v xwininfo >/dev/null 2>&1; then
-    xwininfo -root -tree 2>&1 | grep -iE "chromium|$SIZE|openbox" | head -12 | while read -r l; do say "xwininfo: $l"; done
+    xwininfo -root -tree 2>&1 | grep -iE "firefox|$SIZE|openbox" | head -12 | while read -r l; do say "xwininfo: $l"; done
   fi
   if command -v xdotool >/dev/null 2>&1; then
     say "focus: $(xdotool getwindowfocus getwindowname 2>&1 | head -1)"
@@ -93,17 +122,12 @@ fi
 ) &
 
 while true; do
-  say "starting chromium"
-  chromium \
-    --no-sandbox --disable-gpu --disable-dev-shm-usage \
-    --kiosk --app=file:///opt/snowleopard/index.html \
-    --window-position=0,0 --window-size=${SIZE%x*},${SIZE#*x} \
-    --user-data-dir=/root/.config/snow-browser \
-    --no-first-run --no-default-browser-check \
-    --disable-features=Translate --password-store=basic \
-    --autoplay-policy=no-user-gesture-required \
-    --hide-scrollbars --force-device-scale-factor=1 --lang=ru \
-    2>>/var/log/snow-chromium.log
-  say "chromium exited, restarting"
+  say "starting firefox"
+  MOZ_CRASHREPORTER_DISABLE=1 MOZ_DISABLE_CONTENT_SANDBOX=1 \
+  firefox --profile "$FF_PROFILE" --no-remote \
+    --width "${SIZE%x*}" --height "${SIZE#*x}" --fullscreen \
+    file:///opt/snowleopard/index.html \
+    2>>/var/log/snow-firefox.log
+  say "firefox exited, restarting"
   sleep 2
 done

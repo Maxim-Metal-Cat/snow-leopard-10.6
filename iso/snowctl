@@ -1,0 +1,29 @@
+#!/bin/sh
+# Локальная точка управления для страницы рабочего стола (только 127.0.0.1:7474).
+# GET /cgi-bin/status -> "ok status";  /cgi-bin/poweroff -> выключить машину;
+# /cgi-bin/reboot -> перезагрузить. Запрос выполняет busybox nc -e.
+PATH=/usr/bin:/usr/sbin:/bin:/sbin
+IFS= read -r req
+path="${req#* }"
+path="${path%% *}"
+path="${path%%\?*}"
+case "$path" in
+  /cgi-bin/status)   action=status ;;
+  /cgi-bin/poweroff) action=poweroff ;;
+  /cgi-bin/reboot)   action=reboot ;;
+  *)
+    printf 'HTTP/1.0 404 Not Found\r\nContent-Type: text/plain\r\nContent-Length: 0\r\nConnection: close\r\n\r\n'
+    exit 0
+    ;;
+esac
+# дочитываем заголовки до пустой строки, чтобы браузер получил ответ целиком
+while IFS= read -r h; do
+  case "$h" in ""|"$(printf '\r')") break ;; esac
+done
+body="ok $action"
+printf 'HTTP/1.0 200 OK\r\nContent-Type: text/plain\r\nContent-Length: %s\r\nConnection: close\r\n\r\n%s' \
+  "${#body}" "$body"
+if [ "$action" != status ]; then
+  (sleep 1; "$action" -f) >/dev/null 2>&1 &
+fi
+exit 0

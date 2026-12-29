@@ -1,0 +1,318 @@
+/* Snow Leopard Safari 5 look for Firefox ESR (firefox-esr 140.x) */
+@namespace url("http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul");
+/* Gecko: селекторы без типа (id/class) совпадают только с XUL-элементами,
+   поэтому HTML-элементы панели (moz-urlbar, div, input, moz-button) — через html| */
+@namespace html url("http://www.w3.org/1999/xhtml");
+
+/* ===== общий фон верхней панели ===== */
+#navigator-toolbox {
+  background: linear-gradient(#ededed 0%, #dfdfdf 38%, #c9c9c9 100%) !important;
+  border-bottom: 1px solid #6d6d6d !important;
+  padding: 0 !important;
+  font-family: "Lucida Grande", "Liberation Sans", "DejaVu Sans", sans-serif !important;
+}
+
+/* ===== строка заголовка: заголовок страницы и «светофор» ===== */
+#titlebar { display: flex !important; flex-direction: column !important; }
+#TabsToolbar {
+  position: relative !important;
+  display: block !important;
+  height: 24px !important;
+  min-height: 24px !important;
+  max-height: 24px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  pointer-events: none !important;
+}
+#TabsToolbar > * { display: none !important; }
+#TabsToolbar::before {
+  content: "Mac OS X 10.6 Snow Leopard \2014 Desktop";
+  display: block;
+  height: 24px;
+  line-height: 25px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #474747;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .65);
+  white-space: nowrap;
+  overflow: hidden;
+}
+#TabsToolbar::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 6px;
+  width: 52px;
+  height: 12px;
+  background-image:
+    radial-gradient(circle at 50% 36%, #ff9d96 0%, #f25c52 42%, #c8382f 100%),
+    radial-gradient(circle at 50% 36%, #ffe08a 0%, #f6bf3b 42%, #c8921a 100%),
+    radial-gradient(circle at 50% 36%, #a8ee9f 0%, #4fce4f 42%, #26962b 100%);
+  background-size: 12px 12px;
+  background-position: 0 0, 20px 0, 40px 0;
+  background-repeat: no-repeat;
+}
+
+/* ===== панель инструментов ===== */
+#nav-bar {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 0 12px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#nav-bar-customization-target {
+  display: flex !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  gap: 8px !important;
+}
+#nav-bar-customization-target > :not(#back-button):not(#forward-button):not(#urlbar-container):not(#search-container) {
+  display: none !important;
+}
+#nav-bar-overflow-button, #PanelUI-button, #PanelUI-menu-button { display: none !important; }
+
+/* назад / вперёд: сегментированная кнопка и рисованные шевроны */
+#back-button, #forward-button {
+  appearance: none !important;
+  -moz-appearance: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 23px !important;
+  min-height: 23px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background-image: linear-gradient(#fcfcfc, #dcdcdc 58%, #c9c9c9) !important;
+  border: 1px solid #8d8d8d !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 1px 0 rgba(0, 0, 0, .08) !important;
+}
+#back-button { border-radius: 6px 0 0 6px !important; }
+#forward-button {
+  border-radius: 0 6px 6px 0 !important;
+  border-left-width: 0 !important;
+}
+#back-button > *, #forward-button > * { display: none !important; }
+#back-button::before, #forward-button::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  border: 0 solid #3c3c3c;
+}
+#back-button::before {
+  border-left-width: 2px;
+  border-bottom-width: 2px;
+  transform: rotate(45deg);
+  margin-left: -2px;
+}
+#forward-button::before {
+  border-right-width: 2px;
+  border-top-width: 2px;
+  transform: rotate(45deg);
+  margin-right: -2px;
+}
+#back-button[disabled="true"], #forward-button[disabled="true"] { opacity: .45 !important; }
+
+/* адресная строка */
+#urlbar-container {
+  position: relative !important;
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 120px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  --urlbar-min-height: 23px !important;
+  --urlbar-height: 23px !important;
+}
+#urlbar-container::after {
+  content: "\21BB";
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: "DejaVu Sans", sans-serif;
+  font-size: 15px;
+  line-height: 1;
+  color: #5c5c5c;
+  pointer-events: none;
+  z-index: 2;
+}
+html|moz-urlbar#urlbar {
+  min-height: 23px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  --urlbar-min-height: 23px !important;
+  --urlbar-height: 23px !important;
+}
+/* ESR 140: адресная строка — <moz-urlbar class="urlbar">, фон в div.urlbar-background */
+html|moz-urlbar#urlbar {
+  height: 23px !important;
+  min-height: 23px !important;
+  max-height: 23px !important;
+  --urlbar-height: 23px !important;
+  --urlbar-min-height: 23px !important;
+}
+#urlbar-container { height: 23px !important; min-height: 23px !important; --urlbar-container-height: 23px !important; }
+html|moz-urlbar#urlbar > html|div.urlbar-background {
+  background-color: #fff !important;
+  border: 1px solid #9a9a9a !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .14) inset, 0 1px 0 rgba(255, 255, 255, .55) !important;
+  inset: 0 !important;
+}
+html|moz-urlbar#urlbar[breakout][breakout-extend] > html|div.urlbar-background {
+  background-color: #fff !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .4) !important;
+  inset: 0 !important;
+}
+html|moz-urlbar#urlbar > html|div.urlbar-input-container {
+  height: 23px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  outline: none !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+html|input#urlbar-input {
+  color: #1d1d1d !important;
+  padding: 0 26px 0 10px !important;
+  text-align: left !important;
+}
+#identity-box, #identity-permission-box, #tracking-protection-icon-container,
+#trust-icon-container, html|moz-button.searchmode-switcher, #remote-control-box,
+#page-action-buttons, #urlbar-go-button, .urlbar-go-button, .urlbar-page-action,
+html|moz-button.urlbar-go-button, html|moz-button.urlbar-page-action,
+html|moz-button#reader-mode-button, html|moz-button#urlbar-zoom-button,
+html|div#urlbar-search-mode-indicator, #reader-mode-button, #urlbar-zoom-button,
+#urlbar-label-box, #urlbar-search-button, #urlbar-revert-button-container,
+html|moz-urlbar#urlbar > html|div.urlbar-input-container > html|img.urlbar-icon {
+  display: none !important;
+}
+html|moz-urlbar#urlbar[breakout][breakout-extend] { margin: 0 !important; }
+
+/* строка поиска: рисованная лупа */
+#search-container {
+  flex: 0 0 210px !important;
+  width: 210px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#searchbar {
+  appearance: none !important;
+  -moz-appearance: none !important;
+  display: flex !important;
+  align-items: center !important;
+  height: 23px !important;
+  min-height: 23px !important;
+  margin: 0 !important;
+  padding: 0 8px 0 8px !important;
+  background-color: #fff !important;
+  border: 1px solid #9a9a9a !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .14) inset, 0 1px 0 rgba(255, 255, 255, .55) !important;
+  flex: 1 1 auto !important;
+}
+#searchbar::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border: 1.6px solid #7a7a7a;
+  border-radius: 50%;
+  margin: -3px 0 0 1px;
+}
+#searchbar::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 5px;
+  height: 1.6px;
+  border-radius: 1px;
+  background: #7a7a7a;
+  transform: rotate(45deg);
+  margin: 6px 3px 0 -2px;
+}
+#searchbar html|input.searchbar-textbox {
+  margin: 0 0 0 4px !important;
+  padding: 0 4px 0 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  min-height: 21px !important;
+  height: 21px !important;
+  flex: 1 1 auto !important;
+}
+html|input#searchbar-input {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #1d1d1d !important;
+  font-size: 12px !important;
+  padding: 0 !important;
+  appearance: none !important;
+}
+html|input#searchbar-input::placeholder,
+#searchbar html|input.searchbar-textbox::placeholder { color: transparent !important; opacity: 0 !important; }
+#searchbar .searchbar-search-button,
+#searchbar .searchbar-go-button,
+#searchbar .searchbar-reset-button,
+#searchbar .searchbar-search-button-container {
+  display: none !important;
+}
+
+/* ===== панель закладок ===== */
+#PersonalToolbar {
+  display: flex !important;
+  align-items: center !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  max-height: 22px !important;
+  padding: 0 14px !important;
+  background: linear-gradient(#dedede, #cecece) !important;
+  border: 0 !important;
+  border-top: 1px solid #b3b3b3 !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+#PersonalToolbar > * { display: none !important; }
+#PersonalToolbar::before {
+  content: "Apple" "\2003" "Yahoo!" "\2003" "Google Maps" "\2003" "YouTube" "\2003" "Wikipedia" "\2003" "NYTimes" "\2003" "CNN" "\2003" "ESPN" "\2003" "Amazon" "\2003" "eBay" "\2003" "Flickr" "\2003" "Twitter";
+  font-size: 11px !important;
+  color: #3a3a3a !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .35);
+  white-space: nowrap !important;
+}
+
+/* ===== полоса адреса ссылки внизу слева ===== */
+#statuspanel-label {
+  background: #f4f4f4 !important;
+  border: 1px solid #9a9a9a !important;
+  border-radius: 0 5px 0 0 !important;
+  color: #333 !important;
+  font-size: 11px !important;
+  padding: 2px 8px !important;
+  margin: 0 !important;
+}
+
+/* ===== убрать лишние полосы Firefox ===== */
+#notifications-toolbar, .notificationbox-stack, #tab-notification-deck { display: none !important; }
+#sidebar-box, #sidebar-main, #sidebar-splitter { display: none !important; }

@@ -4,10 +4,12 @@
 Использование: qmp-smoke.py <unix-сокет QMP> <каталог для PNG>
 
 Что проверяем:
-  1. базовый кадр после запуска Chromium;
+  1. базовый кадр после запуска Firefox;
   2. движение мыши (relative) — курсор сдвинулся (кадр изменился);
-  3. клик по кнопке Apple в левом верхнем углу — открылось меню (кадр изменился сильно);
-  4. Ctrl+Space — открылся Spotlight (кадр снова изменился сильно).
+  3. клик по кнопке Apple в левом верхнем углу страницы (под панелью Firefox) —
+     открылось меню (кадр изменился сильно);
+  4. Ctrl+Space — открылся Spotlight (кадр снова изменился сильно);
+  5. кнопка питания ACPI (system_powerdown) — гость выключается, QEMU выходит.
 
 QEMU пишет screendump как PPM P6; PNG собираем через zlib, без внешних пакетов.
 """
@@ -164,6 +166,61 @@ def park(q):
     time.sleep(0.3)
 
 
+# Высота панели Firefox (заголовок 24 + панель инструментов + закладки) из
+# iso/firefox/chrome/userChrome.css: страница начинается на CHROME_TOP px ниже верха экрана.
+CHROME_TOP = 89
+
+
+def cursor_center(ref, img, w, h, xmin=18, ymin=24, xmax=320, ymax=320):
+    """Центр пятна курсора: пиксели кадра img, отличные от ref (кадр с курсором
+    в (0,0)). X рисует курсор программно, поэтому он виден в screendump.
+    Верхний левый угол (x<18, y<24) не смотрим: там остались закрытые курсором
+    пиксели «светофора» в строке заголовка Firefox."""
+    x0 = y0 = None
+    x1 = y1 = -1
+    for y in range(min(ymin, h), min(ymax, h), 2):
+        row = y * w * 3
+        for x in range(min(xmin, w), min(xmax, w), 2):
+            i = row + x * 3
+            if (abs(img[i] - ref[i]) + abs(img[i + 1] - ref[i + 1])
+                    + abs(img[i + 2] - ref[i + 2])) > 45:
+                if x0 is None or x < x0:
+                    x0 = x
+                if x > x1:
+                    x1 = x
+                if y0 is None or y < y0:
+                    y0 = y
+                if y > y1:
+                    y1 = y
+    if x1 < 0:
+        return None
+    return (x0 + x1) // 2, (y0 + y1) // 2
+
+
+def aim_cursor(q, outdir, empty, w, h, target, tries=10):
+    """Навести курсор (уже припаркованный в (0,0)) на target экранными шагами rel
+    по 1 px. Сколько реально проехали — видно по кадру, поэтому промах
+    от libinput-ускорения на следующем шаге добирается остатком."""
+    cur = (0, 0)
+    for it in range(tries):
+        dx, dy = target[0] - cur[0], target[1] - cur[1]
+        if abs(dx) <= 3 and abs(dy) <= 3:
+            break
+        for axis, d in ((0, dx), (1, dy)):
+            if abs(d) < 3:
+                continue
+            sgn = 1 if d > 0 else -1
+            for _ in range(int(abs(d))):
+                rel(q, sgn if axis == 0 else 0, sgn if axis == 1 else 0)
+                time.sleep(0.02)
+        time.sleep(0.3)
+        _, _, img = shot(q, outdir, "3-aim")
+        pos = cursor_center(empty, img, w, h)
+        if pos is not None:
+            cur = pos
+    return cur
+
+
 def poll(q, outdir, name, ok, tries=6, delay=0.8):
     """Повторять снимок, пока ok(кадр) не станет истинным: под TCG без KVM
     гость перерисовывает экран с задержкой в 1-3 секунды."""
@@ -198,36 +255,31 @@ def main():
     d_move = diff_px(base, moved)
     print("движение мыши: изменилось пикселей %d" % d_move)
 
-    # 3. клик по кнопке Apple (прямоугольник 4..36 x 0..22 в menubar).
-    # После парковки в (0,0) шагаем по 1 px: libinput замедляет медленное
-    # движение, поэтому число шагов подбираем с запасом (5..18 px по каждой оси).
+    # 3. клик по кнопке Apple: прямоугольник 4..36 x 0..22 в menubar самой страницы,
+    # а страница в Firefox начинается на CHROME_TOP px ниже верха экрана.
+    # Курсор паркуем в (0,0) и наводим по кадру (aim_cursor), затем кликаем.
     ok_apple = False
     apple = None
-    for steps in (10, 16, 22, 28, 36):
-        park(q)
-        for _ in range(steps):
-            rel(q, 1, 1)
-            time.sleep(0.03)
-        time.sleep(0.3)
-        button(q, True)
-        time.sleep(0.1)
-        button(q, False)
-        img = poll(q, outdir, "3-apple-menu",
-                   lambda im: band_diff(base, im, w, 0.0, 0.2) >= TH)
-        d = diff_px(base, img)
-        d_left = band_diff(base, img, w, 0.0, 0.2)
-        print("клик по Apple (%d шагов по 1 px): изменилось пикселей %d (в левой полосе %d)"
-              % (steps, d, d_left))
-        if d_left >= TH:
-            ok_apple = True
-            apple = img
-            break
-    d_apple = d
-    if apple is None:
-        apple = img
+    park(q)
+    empty = shot(q, outdir, "3-parked")[2]
+    # Целимся пятном курсора чуть правее/ниже центра кнопки: сама стрелка
+    # (её остриё — точка клика) находится в левом верхнем углу пятна.
+    cur = aim_cursor(q, outdir, empty, w, h, (24, CHROME_TOP + 14))
+    print("курсор наведён на %s (цель 24,%d, кнопка Apple в странице: x 4..36, y %d..%d)"
+          % (cur, CHROME_TOP + 14, CHROME_TOP, CHROME_TOP + 22))
+    button(q, True)
+    time.sleep(0.1)
+    button(q, False)
+    img = poll(q, outdir, "3-apple-menu",
+               lambda im: band_diff(base, im, w, 0.0, 0.2) >= TH)
+    d = diff_px(base, img)
+    d_left = band_diff(base, img, w, 0.0, 0.2)
+    print("клик по Apple: изменилось пикселей %d (в левой полосе %d)" % (d, d_left))
+    ok_apple = d_left >= TH
+    apple = img
 
     # 3b. Escape должна закрыть меню Apple (обработчик в самой странице).
-    # Если не закрыла — клавиши не доходят до страницы Chromium.
+    # Если не закрыла — клавиши не доходят до страницы Firefox.
     key(q, "esc", True)
     time.sleep(0.08)
     key(q, "esc", False)
@@ -286,7 +338,7 @@ def main():
         if d_spot2_mid >= TH:
             ok_space = True
 
-    # 5. Диагностика клавиатуры мимо Chromium: Alt+Tab показывает
+    # 5. Диагностика клавиатуры мимо Firefox: Alt+Tab показывает
     # переключатель окон openbox, если клавиши до X доходят вообще.
     d_alt_tab = 0
     if not ok_space:
@@ -341,16 +393,37 @@ def main():
     if not ok_space:
         print("ОШИБКА: Spotlight не открылся — клавиатура не работает")
         if not ok_esc:
-            print("  (Escape не закрыла меню Apple: клавиши не доходят до страницы Chromium)")
+            print("  (Escape не закрыла меню Apple: клавиши не доходят до страницы Firefox)")
         elif d_vt >= 5000:
             print("  (Ctrl+Alt+F1 сработал: клавиши доходят до ядра и X, но не до страницы)")
         elif d_alt_tab >= 100:
-            print("  (Alt+Tab сработал: клавиши до X доходят, но не до окна Chromium)")
+            print("  (Alt+Tab сработал: клавиши до X доходят, но не до окна Firefox)")
         else:
             print("  (ни Alt+Tab, ни Ctrl+Alt+F1: клавиши не доходят до ядра)")
         ok = False
     print("SMOKE INPUT: " + ("OK — мышь, клик и клавиатура работают" if ok else "FAILED"))
-    sys.exit(0 if ok else 1)
+
+    # 7. Кнопка питания (ACPI, как VMware «Shut Down Guest»): система должна
+    # выключиться, а QEMU — завершиться (сокет QMP закроется).
+    ok_power = False
+    if ok:
+        try:
+            q.cmd("system_powerdown")
+        except (RuntimeError, EOFError, OSError) as e:
+            print("system_powerdown не сработал: %s" % e)
+        q.s.settimeout(3)
+        deadline = time.time() + 90
+        while time.time() < deadline:
+            try:
+                q.cmd("query-status")
+            except (EOFError, OSError):
+                ok_power = True
+                break
+            time.sleep(2)
+        print("ACPI power button: " + ("гость выключился, QEMU завершился" if ok_power
+                                      else "гость не выключился за 90 с"))
+    print("SMOKE POWER: " + ("OK" if ok_power else "FAILED"))
+    sys.exit(0 if (ok and ok_power) else 1)
 
 
 if __name__ == "__main__":
