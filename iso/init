@@ -1,0 +1,53 @@
+#!/bin/busybox sh
+# Snow Leopard 10.6 live initramfs: load storage modules, find the live medium,
+# mount rootfs.squashfs through loop, switch_root into /sbin/snow-init.
+
+BB=/bin/busybox
+say() { echo "SNOW-INIT: $*" > /dev/ttyS0 2>/dev/null; }
+
+$BB mkdir -p /proc /sys /dev /cd /newroot
+$BB mount -t proc proc /proc
+$BB mount -t sysfs sysfs /sys
+$BB mount -t devtmpfs devtmpfs /dev
+
+if [ -f /modules.list ]; then
+  while read -r m; do
+    [ -n "$m" ] || continue
+    $BB insmod "$m" 2>/dev/null
+  done < /modules.list
+fi
+
+CD=""
+i=0
+while [ $i -lt 150 ]; do
+  for d in /dev/sr0 /dev/sr1 /dev/sr2 /dev/vda /dev/vdb /dev/sda /dev/sdb /dev/sdc; do
+    [ -b "$d" ] || continue
+    if $BB mount -t iso9660 -o ro "$d" /cd 2>/dev/null; then CD="$d"; break; fi
+  done
+  [ -n "$CD" ] && break
+  $BB sleep 0.2
+  i=$((i + 1))
+done
+
+if [ -z "$CD" ]; then
+  say "live medium not found; dropping to shell"
+  exec /bin/sh
+fi
+say "live medium $CD"
+
+if ! $BB losetup /dev/loop0 /cd/live/rootfs.squashfs 2>/dev/null; then
+  say "losetup failed"
+  exec /bin/sh
+fi
+if ! $BB mount -t squashfs -o ro /dev/loop0 /newroot; then
+  say "squashfs mount failed"
+  exec /bin/sh
+fi
+
+$BB mkdir -p /newroot/proc /newroot/sys /newroot/dev
+$BB mount -t proc proc /newroot/proc
+$BB mount -t sysfs sysfs /newroot/sys
+$BB mount -t devtmpfs devtmpfs /newroot/dev
+
+say "switch_root"
+exec $BB switch_root /newroot /sbin/snow-init

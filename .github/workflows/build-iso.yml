@@ -1,0 +1,114 @@
+name: Сборка ISO Snow Leopard 10.6
+
+# Запускается вручную: Actions → «Сборка ISO Snow Leopard 10.6» → Run workflow.
+# Собирает загрузочный live-ISO (Alpine Linux + Xorg vesa + Chromium kiosk
+# с нашим рабочим столом) и выкладывает его артефактом запуска.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Инструменты (xorriso, squashfs-tools, isolinux, kmod, zstd)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xorriso squashfs-tools isolinux syslinux-common kmod zstd qemu-system-x86
+          xorriso --version | head -1
+          mksquashfs -version | head -1
+          ls /usr/lib/ISOLINUX/isolinux.bin /usr/lib/syslinux/modules/bios/ldlinux.c32
+
+      - name: Сборка ISO
+        run: |
+          if ! sudo bash iso/build-iso.sh; then
+            echo "::group::Справочно: содержимое iso/build"
+            ls -la iso/build 2>/dev/null | head -20 || true
+            echo "::endgroup::"
+            exit 1
+          fi
+          sudo chown -R "$(id -u):$(id -g)" dist
+          ls -lh dist/
+
+      - name: Контрольная сумма
+        run: |
+          cd dist
+          sha256sum snow-leopard-10.6-amd64.iso | tee snow-leopard-10.6-amd64.iso.sha256
+
+      - name: "Проверка ISO: BIOS-загрузка, squashfs, initramfs"
+        run: |
+          set -euo pipefail
+          ISO=dist/snow-leopard-10.6-amd64.iso
+          xorriso -indev "$ISO" -report_el_torito plain -report_system_area plain 2>&1 | grep -Ei "El Torito|boot|isohybrid" | head -10
+          # squashfs внутри ISO должен читаться
+          mkdir -p /tmp/snowchk
+          xorriso -osirrox on -indev "$ISO" -extract /live/rootfs.squashfs /tmp/snowchk/rootfs.squashfs >/dev/null 2>&1
+          xorriso -osirrox on -indev "$ISO" -extract /boot/initramfs.gz /tmp/snowchk/initramfs.gz >/dev/null 2>&1
+          unsquashfs -ll /tmp/snowchk/rootfs.squashfs | grep -E "sbin/snow-init|opt/snowleopard/index.html|etc/X11/xorg.conf|bin/chromium|sbin/init$" | head -10
+          gzip -t /tmp/snowchk/initramfs.gz
+          mkdir -p /tmp/snowchk/i && gzip -dc /tmp/snowchk/initramfs.gz | (cd /tmp/snowchk/i && cpio -id --quiet)
+          ls /tmp/snowchk/i/init /tmp/snowchk/i/bin/busybox
+          cat /tmp/snowchk/i/modules.list
+          rm -rf /tmp/snowchk
+
+      - name: "Курительный запуск в QEMU (необязательный)"
+        continue-on-error: true
+        run: |
+          if ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
+            sudo apt-get install -y -qq qemu-system-x86 >/dev/null 2>&1 || true
+          fi
+          if ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
+            echo "qemu-system-x86_64 недоступен — пропускаю курительный запуск"
+            exit 0
+          fi
+          SERIAL=/tmp/snow-serial.log
+          : > "$SERIAL"
+          qemu-system-x86_64 -m 2048 -smp 2 -machine pc,accel=kvm:tcg -cdrom dist/snow-leopard-10.6-amd64.iso \
+            -boot d -display none -serial "file:$SERIAL" -monitor none -no-reboot >/tmp/snow-qemu.log 2>&1 &
+          QPID=$!
+          for i in $(seq 1 60); do
+            sleep 5
+            if grep -q "SNOW: starting chromium" "$SERIAL" 2>/dev/null; then break; fi
+            kill -0 "$QPID" 2>/dev/null || break
+          done
+          sleep 20
+          kill "$QPID" 2>/dev/null || true
+          wait "$QPID" 2>/dev/null || true
+          echo "::group::serial.log"
+          tail -60 "$SERIAL" || true
+          echo "::endgroup::"
+          if grep -q "SNOW: starting chromium" "$SERIAL"; then
+            echo "✓ Система дошла до запуска Chromium в kiosk-режиме"
+          else
+            echo "::warning::Курительный запуск не дошёл до запуска Chromium — смотри serial.log выше"
+          fi
+
+      - name: Выложить ISO артефактом
+        uses: actions/upload-artifact@v4
+        with:
+          name: snow-leopard-10.6-amd64
+          path: |
+            dist/snow-leopard-10.6-amd64.iso
+            dist/snow-leopard-10.6-amd64.iso.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+      - name: Итог в сводку
+        if: always()
+        run: |
+          SHA="$( [ -f dist/snow-leopard-10.6-amd64.iso.sha256 ] && cut -d' ' -f1 dist/snow-leopard-10.6-amd64.iso.sha256 || echo '—')"
+          SIZE="$( [ -f dist/snow-leopard-10.6-amd64.iso ] && du -h dist/snow-leopard-10.6-amd64.iso | cut -f1 || echo '—')"
+          {
+            echo "## Snow Leopard 10.6 — ISO"
+            echo ""
+            echo "- ISO: \`snow-leopard-10.6-amd64.iso\`, размер $SIZE"
+            echo "- SHA-256: \`$SHA\`"
+            echo "- Скачать: раздел **Artifacts** внизу страницы запуска → \`snow-leopard-10.6-amd64\`"
+            echo "- Запуск в QEMU: \`qemu-system-x86_64 -m 2048 -cdrom snow-leopard-10.6-amd64.iso\`"
+          } >> "$GITHUB_STEP_SUMMARY"

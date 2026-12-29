@@ -1,0 +1,84 @@
+#!/bin/sh
+# Snow Leopard 10.6 live session: udev -> dbus -> Xorg (vesa) -> openbox -> chromium kiosk.
+export PATH=/usr/bin:/usr/sbin:/bin:/sbin
+export HOME=/root
+export LANG=C.UTF-8
+export XDG_RUNTIME_DIR=/run/user/0
+export DISPLAY=:0
+
+say() { echo "SNOW: $*" > /dev/ttyS0 2>/dev/null; }
+
+mkdir -p /run /tmp /var/tmp /var/log /var/lib/xkb /var/cache/fontconfig /root /dev/shm /tmp/.X11-unix 2>/dev/null
+mount -t tmpfs -o size=64m,mode=0755 tmpfs /run
+mount -t tmpfs -o size=512m,mode=1777 tmpfs /tmp
+mount -t tmpfs -o size=64m,mode=1777 tmpfs /dev/shm
+mount -t tmpfs -o size=64m tmpfs /var/log
+mount -t tmpfs -o size=64m tmpfs /var/tmp
+mount -t tmpfs -o size=64m tmpfs /var/lib/xkb
+mount -t tmpfs -o size=64m tmpfs /var/cache/fontconfig
+mount -t tmpfs -o size=768m,mode=0700 tmpfs /root
+mkdir -p /run/user/0 /run/dbus /run/udev /tmp/.X11-unix /var/log 2>/dev/null
+chmod 1777 /tmp /tmp/.X11-unix /dev/shm /var/tmp /run/user/0 2>/dev/null
+hostname snow-leopard 2>/dev/null
+ifconfig lo 127.0.0.1 up 2>/dev/null
+say "session start"
+
+if [ -x /usr/sbin/udevd ]; then
+  /usr/sbin/udevd --daemon 2>/dev/null
+elif [ -x /sbin/udevd ]; then
+  /sbin/udevd --daemon 2>/dev/null
+elif [ -x /lib/udev/udevd ]; then
+  /lib/udev/udevd --daemon 2>/dev/null
+fi
+if command -v udevadm >/dev/null 2>&1; then
+  udevadm trigger 2>/dev/null
+  udevadm settle --timeout=10 2>/dev/null
+else
+  sleep 1
+fi
+
+/usr/bin/dbus-daemon --system --fork --nopidfile 2>/dev/null
+
+/usr/bin/Xorg :0 vt7 -nolisten tcp -noreset -config /etc/X11/xorg.conf -logfile /var/log/snow-xorg.log 2>/tmp/xorg.err &
+i=0
+while [ $i -lt 30 ]; do
+  [ -e /tmp/.X11-unix/X0 ] && break
+  sleep 1
+  i=$((i + 1))
+done
+say "X ready after ${i}s"
+if [ ! -e /tmp/.X11-unix/X0 ]; then
+  say "X server did not start; see /var/log/snow-xorg.log"
+  tail -5 /var/log/snow-xorg.log 2>/dev/null | while read -r l; do say "xorg: $l"; done
+  exec /bin/sh
+fi
+
+SIZE=1280x800
+for i in 1 2 3 4 5; do
+  VS=$(grep -o 'Virtual size is [0-9]*x[0-9]*' /var/log/snow-xorg.log 2>/dev/null | tail -1 | sed 's/.* is //')
+  [ -n "$VS" ] && { SIZE=$VS; break; }
+  sleep 1
+done
+say "screen $SIZE"
+
+if command -v openbox >/dev/null 2>&1; then
+  openbox 2>/tmp/openbox.err &
+  sleep 1
+  say "openbox started"
+fi
+
+while true; do
+  say "starting chromium"
+  chromium \
+    --no-sandbox --disable-gpu --disable-dev-shm-usage \
+    --kiosk --app=file:///opt/snowleopard/index.html \
+    --window-position=0,0 --window-size=${SIZE%x*},${SIZE#*x} \
+    --user-data-dir=/root/.config/snow-browser \
+    --no-first-run --no-default-browser-check \
+    --disable-features=Translate --password-store=basic \
+    --autoplay-policy=no-user-gesture-required \
+    --hide-scrollbars --force-device-scale-factor=1 --lang=ru \
+    2>>/var/log/snow-chromium.log
+  say "chromium exited, restarting"
+  sleep 2
+done

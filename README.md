@@ -1,0 +1,51 @@
+# Snow Leopard 10.6 — рабочий стол Mac OS X 10.6 в браузере и на live-ISO
+
+Воссоздание рабочего стола Mac OS X 10.6 Snow Leopard: галактические обои,
+прозрачное меню-бар (часы, Spotlight), стеклянный 3D-Dock с увеличением,
+окна приложений. Всё оформление — оригинальная графика, написанная с нуля
+(SVG-иконки, canvas-обои); код и ресурсы Apple не используются.
+
+## Что в репозитории
+
+- `index.html` — самодостаточный веб-рабочий стол: один файл, без сети и
+  зависимостей. Открывается двойным щелчком в любом современном браузере.
+- `iso/` — рецепт загрузочного live-ISO: Alpine Linux + Xorg (vesa) +
+  Openbox + Chromium в kiosk-режиме с этим рабочим столом.
+  - `iso/build-iso.sh` — сборка (Alpine minirootfs в chroot → squashfs +
+    свой initramfs на busybox → ISO с isolinux/isohybrid).
+  - `iso/init`, `iso/snow-init` — initramfs и запуск сессии.
+  - `iso/xorg.conf`, `iso/isolinux.cfg`, `iso/README.txt`.
+- `.github/workflows/build-iso.yml` — сборка ISO в GitHub Actions
+  (запуск вручную: Actions → «Сборка ISO Snow Leopard 10.6» → Run workflow).
+
+## ISO
+
+Скачать: Actions → «Сборка ISO Snow Leopard 10.6» → нужный запуск →
+раздел **Artifacts** → `snow-leopard-10.6-amd64`. Артефакты хранятся
+14 дней; чтобы получить свежий ISO, запустите workflow заново.
+
+Запуск в QEMU (BIOS, x86_64):
+
+```sh
+qemu-system-x86_64 -m 2048 -cdrom snow-leopard-10.6-amd64.iso
+```
+
+Или записать на CD/DVD/флешку (`dd if=...iso of=/dev/sdX bs=4M`).
+
+Что делает система при загрузке: ядро Alpine Linux → initramfs находит
+ISO, грузит модули (loop, iso9660, squashfs, ata/virtio) → squashfs как
+корень → udev, dbus → Xorg 1280x800 → Chromium в kiosk-режиме открывает
+`/opt/snowleopard/index.html`. Всё работает с CD/RAM, диск не трогается.
+
+Ограничения: только BIOS-загрузка (без UEFI), сеть в гостевой системе не
+настраивается, на реальном железе нужен VESA-совместимый видеоадаптер.
+
+## Сборка ISO локально
+
+Нужны root и `xorriso squashfs-tools isolinux syslinux-common kmod zstd`:
+
+```sh
+sudo bash iso/build-iso.sh
+```
+
+Результат — `dist/snow-leopard-10.6-amd64.iso`.
