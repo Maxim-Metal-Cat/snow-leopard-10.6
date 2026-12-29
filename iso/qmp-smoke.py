@@ -129,6 +129,21 @@ def button(q, down):
           events=[{"type": "btn", "data": {"button": "left", "down": down}}])
 
 
+def key(q, name, down):
+    q.cmd("input-send-event", events=[{
+        "type": "key",
+        "data": {"key": {"type": "qcode", "data": name}, "down": down},
+    }])
+
+
+def park(q):
+    """Курсор в левый верхний угол: 40 событий по -300 упираются в 0,0."""
+    for _ in range(40):
+        rel(q, -300, -300)
+        time.sleep(0.01)
+    time.sleep(0.3)
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
@@ -148,25 +163,39 @@ def main():
     d_move = diff_px(base, moved)
     print("движение мыши: изменилось пикселей %d" % d_move)
 
-    # 3. курсор в левый верхний угол (упирается в 0,0), чуть-чуть вправо-вниз и клик по Apple
-    for _ in range(40):
-        rel(q, -300, -300)
-        time.sleep(0.01)
-    time.sleep(0.3)
-    for _ in range(4):
-        rel(q, 1, 1)
-        time.sleep(0.03)
-    time.sleep(0.3)
-    button(q, True)
-    time.sleep(0.1)
-    button(q, False)
-    time.sleep(1.0)
-    _, _, apple = shot(q, outdir, "3-apple-menu")
-    d_apple = diff_px(base, apple)
-    print("клик по Apple: изменилось пикселей %d" % d_apple)
+    # 3. клик по кнопке Apple (прямоугольник 4..36 x 0..22 в menubar).
+    # После парковки в (0,0) шагаем по 1 px: libinput замедляет медленное
+    # движение, поэтому число шагов подбираем с запасом (5..18 px по каждой оси).
+    ok_apple = False
+    apple = None
+    for steps in (10, 16, 22, 28, 36):
+        park(q)
+        for _ in range(steps):
+            rel(q, 1, 1)
+            time.sleep(0.03)
+        time.sleep(0.3)
+        button(q, True)
+        time.sleep(0.1)
+        button(q, False)
+        time.sleep(1.0)
+        _, _, img = shot(q, outdir, "3-apple-menu")
+        d = diff_px(base, img)
+        print("клик по Apple (%d шагов по 1 px): изменилось пикселей %d" % (steps, d))
+        if d >= 20000:
+            ok_apple = True
+            apple = img
+            break
+    d_apple = d
+    if apple is None:
+        apple = img
 
     # 4. Ctrl+Space — Spotlight
-    q.cmd("send-key", keys=["ctrl", "spc"], **{"hold-time": 100})
+    key(q, "ctrl", True)
+    time.sleep(0.05)
+    key(q, "spc", True)
+    time.sleep(0.1)
+    key(q, "spc", False)
+    key(q, "ctrl", False)
     time.sleep(1.0)
     _, _, spot = shot(q, outdir, "4-spotlight")
     d_spot = diff_px(apple, spot)
@@ -176,7 +205,7 @@ def main():
     if d_move < 40:
         print("ОШИБКА: курсор не сдвинулся — мышь в гостя не доходит")
         ok = False
-    if d_apple < 20000:
+    if not ok_apple:
         print("ОШИБКА: меню Apple не открылось — клик не работает")
         ok = False
     if d_spot < 20000:
