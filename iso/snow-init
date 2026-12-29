@@ -60,6 +60,9 @@ for i in 1 2 3 4 5; do
   sleep 1
 done
 say "screen $SIZE"
+say "input: $(ls /dev/input 2>/dev/null | tr '\n' ' ')"
+grep -E '^(N|H):' /proc/bus/input/devices 2>/dev/null | head -12 | while read -r l; do say "$l"; done
+grep -iE 'libinput|evdev|input device|Added device' /var/log/snow-xorg.log 2>/dev/null | head -12 | while read -r l; do say "xorg: $l"; done
 
 if command -v openbox >/dev/null 2>&1; then
   openbox 2>/tmp/openbox.err &

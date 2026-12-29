@@ -67,11 +67,12 @@ jobs:
             exit 0
           fi
           SERIAL=/tmp/snow-serial.log
-          MON=/tmp/snow-monitor.sock
+          QMP=/tmp/snow-qmp.sock
+          SHOTS=/tmp/snowshots
           : > "$SERIAL"
-          rm -f "$MON" /tmp/snow-screen.ppm /tmp/snow-screen.png
+          rm -rf "$QMP" "$SHOTS" && mkdir -p "$SHOTS"
           qemu-system-x86_64 -m 2048 -smp 2 -machine pc,accel=kvm:tcg -cdrom dist/snow-leopard-10.6-amd64.iso \
-            -boot d -display none -serial "file:$SERIAL" -monitor "unix:$MON,server,nowait" -no-reboot \
+            -boot d -display none -serial "file:$SERIAL" -qmp "unix:$QMP,server,nowait" -no-reboot \
             >/tmp/snow-qemu.log 2>&1 &
           QPID=$!
           for i in $(seq 1 60); do
@@ -80,8 +81,8 @@ jobs:
             kill -0 "$QPID" 2>/dev/null || break
           done
           sleep 30
-          echo "::group::снимок экрана из QEMU"
-          python3 iso/smoke-shot.py "$MON" /tmp/snow-screen.ppm /tmp/snow-screen.png || true
+          echo "::group::проверка мыши и клавиатуры через QMP"
+          python3 iso/qmp-smoke.py "$QMP" "$SHOTS" || echo "::warning::проверка ввода в QEMU не прошла"
           echo "::endgroup::"
           kill "$QPID" 2>/dev/null || true
           wait "$QPID" 2>/dev/null || true
@@ -94,12 +95,12 @@ jobs:
             echo "::warning::Курительный запуск не дошёл до запуска Chromium — смотри serial.log выше"
           fi
 
-      - name: Выложить скриншот из QEMU
+      - name: Выложить скриншоты из QEMU
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: snow-leopard-screenshot
-          path: /tmp/snow-screen.png
+          path: /tmp/snowshots/*.png
           if-no-files-found: ignore
           retention-days: 14
 

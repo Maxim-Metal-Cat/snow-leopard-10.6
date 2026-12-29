@@ -33,8 +33,13 @@ PKGS="alpine-base linux-lts busybox-static xorg-server xf86-video-vesa xf86-vide
 
 # Модули ядра, нужные в initramfs, чтобы найти CD и смонтировать squashfs
 # (порядок загрузки считается через modprobe --show-depends).
+# Ввод: в linux-lts Alpine evdev, psmouse, mousedev и usbhid — модули, а udev
+# сам по modalias их не поднимает (в /dev/input тогда пусто и Xorg без ввода).
+# USB-контроллеры нужны для USB-клавиатуры/мыши (в т.ч. виртуальных в VMware).
 INITRAMFS_MODULES="loop iso9660 squashfs sr_mod ata_piix ata_generic ahci
-                   virtio_blk virtio_pci virtio_scsi"
+                   virtio_blk virtio_pci virtio_scsi
+                   evdev psmouse mousedev
+                   usbhid hid-generic uhci-hcd ehci-pci xhci-pci"
 
 ROOTFS="$WORK/rootfs"
 INITRAMFS="$WORK/initramfs"
