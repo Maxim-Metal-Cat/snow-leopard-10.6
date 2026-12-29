@@ -115,6 +115,26 @@ def diff_px(a, b):
     return n
 
 
+def band_diff(a, b, w, x_lo, x_hi):
+    """Сколько пикселей изменилось в горизонтальной полосе x_lo..x_hi (доли ширины).
+    Меню Apple прижато к левому краю, окно Spotlight — по центру. Под TCG без KVM
+    запоздавший кадр может прийти уже после снимка, и по одному лишь числу
+    изменившихся пикселей их не различить; по полосе — можно."""
+    if len(a) != len(b):
+        return -1
+    h = len(a) // (w * 3)
+    x0, x1 = int(w * x_lo) * 3, int(w * x_hi) * 3
+    n = 0
+    for y in range(h):
+        row = y * w * 3
+        ra, rb = a[row + x0:row + x1], b[row + x0:row + x1]
+        for i in range(0, len(ra), 3):
+            if (abs(ra[i] - rb[i]) + abs(ra[i + 1] - rb[i + 1])
+                    + abs(ra[i + 2] - rb[i + 2])) > 45:
+                n += 1
+    return n
+
+
 def rel(q, dx, dy):
     ev = []
     if dx:
@@ -144,6 +164,18 @@ def park(q):
     time.sleep(0.3)
 
 
+def poll(q, outdir, name, ok, tries=6, delay=0.8):
+    """Повторять снимок, пока ok(кадр) не станет истинным: под TCG без KVM
+    гость перерисовывает экран с задержкой в 1-3 секунды."""
+    img = None
+    for _ in range(tries):
+        _, _, img = shot(q, outdir, name)
+        if ok(img):
+            break
+        time.sleep(delay)
+    return img
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
@@ -153,6 +185,9 @@ def main():
 
     w, h, base = shot(q, outdir, "1-base")
     print("экран %dx%d" % (w, h))
+    # Порог «заметное изменение экрана» — 1.5% пикселей, чтобы не зависеть
+    # от разрешения (меню Apple занимает ~3.5% экрана 1440x900).
+    TH = w * h * 15 // 1000
 
     # 2. движение мыши
     for _ in range(8):
@@ -177,11 +212,13 @@ def main():
         button(q, True)
         time.sleep(0.1)
         button(q, False)
-        time.sleep(1.0)
-        _, _, img = shot(q, outdir, "3-apple-menu")
+        img = poll(q, outdir, "3-apple-menu",
+                   lambda im: band_diff(base, im, w, 0.0, 0.2) >= TH)
         d = diff_px(base, img)
-        print("клик по Apple (%d шагов по 1 px): изменилось пикселей %d" % (steps, d))
-        if d >= 20000:
+        d_left = band_diff(base, img, w, 0.0, 0.2)
+        print("клик по Apple (%d шагов по 1 px): изменилось пикселей %d (в левой полосе %d)"
+              % (steps, d, d_left))
+        if d_left >= TH:
             ok_apple = True
             apple = img
             break
@@ -194,37 +231,44 @@ def main():
     key(q, "esc", True)
     time.sleep(0.08)
     key(q, "esc", False)
-    time.sleep(0.8)
-    _, _, esc = shot(q, outdir, "3b-after-escape")
+    esc = poll(q, outdir, "3b-after-escape",
+               lambda im: diff_px(apple, im) >= TH // 4 and diff_px(base, im) < TH)
     d_esc = diff_px(apple, esc)
-    print("Escape после меню Apple: изменилось пикселей %d" % d_esc)
-    ok_esc = d_esc >= 5000
+    ok_esc = d_esc >= TH // 4 and diff_px(base, esc) < TH
+    print("Escape закрыла меню Apple: изменилось пикселей %d (от базового кадра %d)"
+          % (d_esc, diff_px(base, esc)))
     ref = esc if ok_esc else apple
     if ok_esc:
         # меню закрылось — открыть его снова тем же кликом (курсор ещё на кнопке)
         button(q, True)
         time.sleep(0.1)
         button(q, False)
-        time.sleep(1.0)
-        _, _, again = shot(q, outdir, "3c-apple-menu-again")
-        print("меню Apple повторно: изменилось пикселей %d" % diff_px(ref, again))
+        again = poll(q, outdir, "3c-apple-menu-again",
+                     lambda im: band_diff(esc, im, w, 0.0, 0.2) >= TH)
+        print("меню Apple повторно: изменилось пикселей %d (в левой полосе %d)"
+              % (diff_px(esc, again), band_diff(esc, again, w, 0.0, 0.2)))
         ref = again
 
-    # 4. Ctrl+Space — Spotlight (в самой странице)
+    # 4. Ctrl+Space — Spotlight (в самой странице). Окно Spotlight появляется
+    # по центру, поэтому смотрим только среднюю полосу: так поздний кадр
+    # с меню Apple слева не сойдёт за открывшийся Spotlight.
     key(q, "ctrl", True)
     time.sleep(0.05)
     key(q, "spc", True)
     time.sleep(0.1)
     key(q, "spc", False)
     key(q, "ctrl", False)
-    time.sleep(1.0)
-    _, _, spot = shot(q, outdir, "4-spotlight")
+    spot = poll(q, outdir, "4-spotlight",
+                lambda im: band_diff(ref, im, w, 0.2, 0.8) >= TH)
     d_spot = diff_px(ref, spot)
-    print("Ctrl+Space через input-send-event: изменилось пикселей %d" % d_spot)
+    d_spot_mid = band_diff(ref, spot, w, 0.2, 0.8)
+    print("Ctrl+Space через input-send-event: изменилось пикселей %d (в центре экрана %d)"
+          % (d_spot, d_spot_mid))
+    ok_space = d_spot_mid >= TH
 
     # 4b. Если не сработало — тот же Ctrl+Space через QMP send-key
     prev = spot
-    if d_spot < 20000:
+    if not ok_space:
         # В QEMU 8.x send-key принимает KeyValue: {"type": "qcode", "data": ...}
         try:
             q.cmd("send-key", keys=[{"type": "qcode", "data": "ctrl"},
@@ -232,15 +276,15 @@ def main():
                   **{"hold-time": 100})
         except RuntimeError as e:
             print("send-key не сработал: %s" % e)
-        time.sleep(1.0)
-        _, _, spot2 = shot(q, outdir, "4-spotlight-send-key")
+        spot2 = poll(q, outdir, "4-spotlight-send-key",
+                     lambda im: band_diff(ref, im, w, 0.2, 0.8) >= TH)
         d_spot2 = diff_px(ref, spot2)
-        print("Ctrl+Space через send-key: изменилось пикселей %d" % d_spot2)
+        d_spot2_mid = band_diff(ref, spot2, w, 0.2, 0.8)
+        print("Ctrl+Space через send-key: изменилось пикселей %d (в центре экрана %d)"
+              % (d_spot2, d_spot2_mid))
         prev = spot2
-        if d_spot2 >= 20000:
-            d_spot = d_spot2
-
-    ok_space = d_spot >= 20000
+        if d_spot2_mid >= TH:
+            ok_space = True
 
     # 5. Диагностика клавиатуры мимо Chromium: Alt+Tab показывает
     # переключатель окон openbox, если клавиши до X доходят вообще.

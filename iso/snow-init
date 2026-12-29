@@ -53,9 +53,10 @@ if [ ! -e /tmp/.X11-unix/X0 ]; then
   exec /bin/sh
 fi
 
-SIZE=1280x800
+SIZE=1920x1080
 for i in 1 2 3 4 5; do
-  VS=$(grep -o 'Virtual size is [0-9]*x[0-9]*' /var/log/snow-xorg.log 2>/dev/null | tail -1 | sed 's/.* is //')
+  VS=$(xdpyinfo 2>/dev/null | awk '/dimensions:/ { print $2; exit }')
+  [ -n "$VS" ] || VS=$(grep -o 'Virtual size is [0-9]*x[0-9]*' /var/log/snow-xorg.log 2>/dev/null | tail -1 | sed 's/.* is //')
   [ -n "$VS" ] && { SIZE=$VS; break; }
   sleep 1
 done
@@ -82,7 +83,7 @@ fi
     xprop -root _NET_SUPPORTING_WM_CHECK _NET_ACTIVE_WINDOW 2>&1 | head -6 | while read -r l; do say "xprop: $l"; done
   fi
   if command -v xwininfo >/dev/null 2>&1; then
-    xwininfo -root -tree 2>&1 | grep -iE 'chromium|1440x900|openbox' | head -12 | while read -r l; do say "xwininfo: $l"; done
+    xwininfo -root -tree 2>&1 | grep -iE "chromium|$SIZE|openbox" | head -12 | while read -r l; do say "xwininfo: $l"; done
   fi
   if command -v xdotool >/dev/null 2>&1; then
     say "focus: $(xdotool getwindowfocus getwindowname 2>&1 | head -1)"

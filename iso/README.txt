@@ -1,7 +1,8 @@
 Snow Leopard 10.6 (live)
 
 This CD boots a recreation of the Mac OS X 10.6 Snow Leopard desktop
-(1280x800, galaxy wallpaper, transparent menu bar, glass Dock) as a
+(1920x1080 where the video BIOS offers it, otherwise the nearest
+supported mode; galaxy wallpaper, transparent menu bar, glass Dock) as a
 full-screen Chromium kiosk session. It runs entirely from CD/RAM: nothing
 is installed on the disk and nothing is changed.
 

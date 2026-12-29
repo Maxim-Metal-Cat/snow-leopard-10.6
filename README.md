@@ -38,7 +38,8 @@ qemu-system-x86_64 -m 2048 -cdrom snow-leopard-10.6-amd64.iso
 
 Что делает система при загрузке: ядро Alpine Linux → initramfs находит
 ISO, грузит модули (loop, iso9660, squashfs, ata/virtio) → squashfs как
-корень → udev, dbus → Xorg 1280x800 → Chromium в kiosk-режиме открывает
+корень → udev, dbus → Xorg (режим по возможностям VBE: 1920x1080,
+1440x900 или 1280x800 — в VMware и QEMU он разный) → Chromium в kiosk-режиме открывает
 `/opt/snowleopard/index.html`. Всё работает с CD/RAM, диск не трогается.
 
 Ограничения: только BIOS-загрузка (без UEFI), сеть в гостевой системе не
