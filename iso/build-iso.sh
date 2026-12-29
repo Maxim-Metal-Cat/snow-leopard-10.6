@@ -144,15 +144,23 @@ log "squashfs: $(du -h "$ISODIR/live/rootfs.squashfs" | cut -f1)"
 log "собираю ISO (isolinux + isohybrid)"
 cp "$HERE/isolinux.cfg" "$ISODIR/isolinux/isolinux.cfg"
 cp "$HERE/README.txt" "$ISODIR/README.txt"
-ISOLINUX_DIR="$(ls -d /usr/lib/ISOLINUX /usr/lib/syslinux 2>/dev/null | head -1)"
-SYSLINUX_MOD="$(ls -d /usr/lib/syslinux/modules/bios /usr/share/syslinux 2>/dev/null | head -1)"
-ISOHDPFX="$(ls /usr/lib/ISOLINUX/isohdpfx.bin /usr/lib/syslinux/mbr/isohdpfx.bin /usr/share/syslinux/isohdpfx.bin /usr/lib/syslinux/isohdpfx.bin 2>/dev/null | head -1)"
-[ -n "$ISOLINUX_DIR" ] && [ -f "$ISOLINUX_DIR/isolinux.bin" ] || die "нет isolinux.bin (пакет isolinux)"
-[ -n "$ISOHDPFX" ] || die "нет isohdpfx.bin (пакет isolinux)"
-cp "$ISOLINUX_DIR/isolinux.bin" "$ISODIR/isolinux/isolinux.bin"
+# ищем файлы загрузчика, не полагаясь на точные пути в дистрибутиве хоста
+find_first() {
+  local f
+  for f in "$@"; do
+    if [ -f "$f" ]; then echo "$f"; return 0; fi
+  done
+  return 1
+}
+ISOLINUX_BIN="$(find_first /usr/lib/ISOLINUX/isolinux.bin /usr/lib/syslinux/isolinux.bin /usr/share/syslinux/isolinux.bin)" \
+  || die "нет isolinux.bin (пакет isolinux)"
+ISOHDPFX="$(find_first /usr/lib/ISOLINUX/isohdpfx.bin /usr/lib/syslinux/mbr/isohdpfx.bin \
+  /usr/lib/syslinux/isohdpfx.bin /usr/share/syslinux/isohdpfx.bin)" \
+  || die "нет isohdpfx.bin (пакет isolinux)"
+cp "$ISOLINUX_BIN" "$ISODIR/isolinux/isolinux.bin"
 for f in ldlinux.c32 libcom32.c32 libutil.c32 menu.c32; do
-  src="$(ls "$SYSLINUX_MOD/$f" "$ISOLINUX_DIR/$f" 2>/dev/null | head -1)"
-  [ -n "$src" ] || die "нет $f (пакет syslinux-common)"
+  src="$(find_first "/usr/lib/syslinux/modules/bios/$f" "/usr/lib/ISOLINUX/$f" "/usr/lib/syslinux/$f" "/usr/share/syslinux/$f")" \
+    || die "нет $f (пакет syslinux-common)"
   cp "$src" "$ISODIR/isolinux/$f"
 done
 
@@ -161,5 +169,5 @@ xorriso -as mkisofs -o "$OUT_DIR/$OUT_NAME" \
   -isohybrid-mbr "$ISOHDPFX" \
   -b isolinux/isolinux.bin -c isolinux/boot.cat \
   -no-emul-boot -boot-load-size 4 -boot-info-table \
-  "$ISODIR" >/dev/null 2>&1
+  "$ISODIR" >/dev/null
 log "готово: $OUT_DIR/$OUT_NAME ($(du -h "$OUT_DIR/$OUT_NAME" | cut -f1))"
